@@ -825,28 +825,6 @@ function finishExam() {
     $('startExam').textContent = 'Пересдать экзамен';
 }
 
-document.querySelectorAll('[data-test]').forEach(b=>{
-        const active = activeSet.has(b.dataset.test);
-        b.hidden = !active;
-        b.disabled = !active;
-        b.classList.remove('done');
-    });
-
-    $('count').textContent = '0 / '+activeTestKeys.length;
-    $('log').innerHTML = '<div class="empty">Пока нет результатов. Выбери проверку слева.</div>';
-    $('latest').classList.add('hidden');
-    $('diagnosis').value = '';
-    $('diagFeedback').textContent = '';
-    $('diagFeedback').className = 'feedback';
-    $('repairArea').classList.add('hidden');
-    $('finishArea').classList.add('hidden');
-    $('repairFeedback').textContent = '';
-    $('finishFeedback').textContent = '';
-    $('diagnose').disabled = false;
-    $('verify').disabled = false;
-}
-
-
 function start() {
     hints = {diagnostic:false,repair:false,verify:false};
     $('diagnosticHintText').textContent = '';
@@ -885,7 +863,27 @@ function start() {
     const otherTests = shuffle(allTestKeys.filter(key=>key!==primaryTest));
     activeTestKeys = [primaryTest, ...otherTests.slice(0, Math.max(0, difficulty-1))];
     const activeSet = new Set(activeTestKeys);
-    
+
+    document.querySelectorAll('[data-test]').forEach(b=>{
+        const active = activeSet.has(b.dataset.test);
+        b.hidden = !active;
+        b.disabled = !active;
+        b.classList.remove('done');
+    });
+
+    $('count').textContent = '0 / '+activeTestKeys.length;
+    $('log').innerHTML = '<div class="empty">Пока нет результатов. Выбери проверку слева.</div>';
+    $('latest').classList.add('hidden');
+    $('diagnosis').value = '';
+    $('diagFeedback').textContent = '';
+    $('diagFeedback').className = 'feedback';
+    $('repairArea').classList.add('hidden');
+    $('finishArea').classList.add('hidden');
+    $('repairFeedback').textContent = '';
+    $('finishFeedback').textContent = '';
+    $('diagnose').disabled = false;
+    $('verify').disabled = false;
+}
 
 function showHint(stage) {
     if(hints[stage]) return;
