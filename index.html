@@ -1225,7 +1225,13 @@ $('reset').addEventListener('click',()=>{
 load();
 loadWorkshop();
 start();
-if(!localStorage.getItem('autostep-tutorial-seen')) openTutorial();
+try {
+    if (!localStorage.getItem('autostep-tutorial-seen')) {
+        openTutorial();
+    }
+} catch (e) {
+    openTutorial();
+}
 })();
 </script>
 </body>
