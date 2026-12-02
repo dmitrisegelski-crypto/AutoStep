@@ -112,6 +112,16 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 .upgrade.owned { border-color:var(--g); }
 .upgrade button { width:100%; }
 .workshop-level { color:var(--a); font-weight:800; }
+.exam { margin-top:18px; }
+.exam-panel { background:var(--p2); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:12px; }
+.exam-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:14px; }
+.exam-option { text-align:left; min-height:54px; }
+.exam-option.correct { border-color:var(--g); background:#214333; }
+.exam-option.wrong { border-color:var(--r); background:#482929; }
+.exam-progress { color:var(--a); font-weight:800; font-size:13px; }
+.exam-question { font-size:18px; font-weight:800; margin:8px 0; }
+@media(max-width:520px) { .exam-options { grid-template-columns:1fr; } }
+
 @media(max-width:760px) { .workshop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:390px) { .workshop-grid { grid-template-columns:1fr; } }
 .actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:15px; }
@@ -266,6 +276,31 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
     </div>
 </aside>
 </div>
+
+
+<section class="card exam" id="exam">
+    <div class="workshop-head">
+        <div>
+            <h3>🎓 Экзамен автомеханика</h3>
+            <p class="muted">Проверь знания без подсказок. В экзамене 5 случайных вопросов по неисправностям AutoStep.</p>
+        </div>
+        <span class="pill">5 вопросов · проходной балл 4/5</span>
+    </div>
+    <div class="actions">
+        <button class="primary" id="startExam">Начать экзамен</button>
+    </div>
+    <div id="examPanel" class="exam-panel hidden">
+        <div class="exam-progress" id="examProgress">Вопрос 1 из 5</div>
+        <div class="exam-question" id="examQuestion"></div>
+        <p class="muted" id="examComplaint"></p>
+        <div class="exam-options" id="examOptions"></div>
+        <div id="examFeedback" class="feedback" aria-live="polite"></div>
+        <div class="actions">
+            <button class="primary hidden" id="examNext">Следующий вопрос →</button>
+        </div>
+    </div>
+    <div id="examResult" class="result hidden" aria-live="polite"></div>
+</section>
 
 <section class="card workshop" id="workshop">
     <div class="workshop-head">
@@ -745,7 +780,91 @@ function start() {
     const otherTests = shuffle(allTestKeys.filter(key=>key!==primaryTest));
     activeTestKeys = [primaryTest, ...otherTests.slice(0, Math.max(0, difficulty-1))];
     const activeSet = new Set(activeTestKeys);
-    document.querySelectorAll('[data-test]').forEach(b=>{
+    
+let examQuestions = [];
+let examIndex = 0;
+let examScore = 0;
+let examAnswered = false;
+
+function startExam() {
+    examQuestions = shuffle(cases).slice(0,5);
+    examIndex = 0;
+    examScore = 0;
+    examAnswered = false;
+    $('examResult').classList.add('hidden');
+    $('examPanel').classList.remove('hidden');
+    $('startExam').textContent = 'Начать заново';
+    renderExamQuestion();
+}
+function renderExamQuestion() {
+    const q = examQuestions[examIndex];
+    examAnswered = false;
+    $('examProgress').textContent = 'Вопрос '+(examIndex+1)+' из '+examQuestions.length+' · Правильных ответов: '+examScore;
+    $('examQuestion').textContent = 'Какая неисправность наиболее вероятно объясняет ситуацию?';
+    $('examComplaint').textContent = 'Жалоба клиента: '+complaints[q.id];
+    $('examFeedback').textContent = '';
+    $('examFeedback').className = 'feedback';
+    $('examNext').classList.add('hidden');
+    $('examNext').textContent = examIndex===examQuestions.length-1 ? 'Завершить экзамен' : 'Следующий вопрос →';
+
+    const distractors = shuffle(cases.filter(item=>item.id!==q.id)).slice(0,3);
+    const options = shuffle([q,...distractors]);
+    const area = $('examOptions');
+    area.innerHTML = '';
+    options.forEach(option=>{
+        const button = document.createElement('button');
+        button.className = 'exam-option';
+        button.textContent = option.name;
+        button.addEventListener('click',()=>answerExam(option.id,q.id,button));
+        area.append(button);
+    });
+}
+function answerExam(selectedId,correctId,chosenButton) {
+    if(examAnswered) return;
+    examAnswered = true;
+    const correct = selectedId===correctId;
+    if(correct) examScore++;
+    document.querySelectorAll('#examOptions button').forEach(button=>{
+        button.disabled = true;
+        const option = examQuestions[examIndex];
+        if(button.textContent===option.name) button.classList.add('correct');
+    });
+    if(!correct) chosenButton.classList.add('wrong');
+    $('examFeedback').textContent = correct
+        ? 'Верно! Хорошо определена вероятная причина.'
+        : 'Не совсем. Правильный ответ: '+examQuestions[examIndex].name+'.';
+    $('examFeedback').className = 'feedback '+(correct?'good':'bad');
+    $('examNext').classList.remove('hidden');
+}
+function nextExamQuestion() {
+    if(!examAnswered) return;
+    if(examIndex<examQuestions.length-1) {
+        examIndex++;
+        renderExamQuestion();
+    } else {
+        finishExam();
+    }
+}
+function finishExam() {
+    $('examPanel').classList.add('hidden');
+    $('examResult').classList.remove('hidden');
+    const passed = examScore>=4;
+    const earnedXP = examScore*50+(passed?100:0);
+    const earnedMoney = examScore*1000+(passed?5000:0);
+    stats.xp += earnedXP;
+    stats.money += earnedMoney;
+    save();
+    updateStats();
+    $('examResult').innerHTML = '';
+    const heading = document.createElement('h4');
+    heading.textContent = passed ? '🏆 Экзамен сдан!' : 'Экзамен завершён';
+    const detail = document.createElement('p');
+    detail.textContent = 'Результат: '+examScore+' из 5. '+(passed?'Ты набрал проходной балл.':'Для сдачи нужно ответить правильно минимум на 4 вопроса.')+' Награда: +'+earnedXP+' XP и +'+earnedMoney.toLocaleString('ru-RU')+' ₸.';
+    $('examResult').append(heading,detail);
+    $('startExam').textContent = 'Пересдать экзамен';
+}
+
+document.querySelectorAll('[data-test]').forEach(b=>{
         const active = activeSet.has(b.dataset.test);
         b.hidden = !active;
         b.disabled = !active;
@@ -887,6 +1006,8 @@ function verify() {
 document.querySelectorAll('[data-test]').forEach(b=>{
     b.addEventListener('click',()=>test(b.dataset.test,b));
 });
+$('startExam').addEventListener('click',startExam);
+$('examNext').addEventListener('click',nextExamQuestion);
 $('openTutorial').addEventListener('click',openTutorial);
 $('closeTutorial').addEventListener('click',closeTutorial);
 $('tutorialBack').addEventListener('click',()=>{
