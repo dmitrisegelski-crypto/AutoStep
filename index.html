@@ -149,7 +149,7 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
     </p>
     <div class="section-title">
         <h3>🧰 Диагностические проверки</h3>
-        <span class="pill" id="count">0 / 8</span>
+        <span class="pill" id="count">0 / 20</span>
     </div>
     <div class="tests" id="tests">
         <button class="test" data-test="battery"><span>🔋 Проверить аккумулятор</span><small>Состояние заряда</small></button>
@@ -160,6 +160,18 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
         <button class="test" data-test="fuel"><span>⛽ Проверить подачу топлива</span><small>Топливная система</small></button>
         <button class="test" data-test="ignition"><span>⚡ Проверить зажигание</span><small>Система зажигания</small></button>
         <button class="test" data-test="fuses"><span>🧯 Проверить предохранители</span><small>Электрические цепи</small></button>
+        <button class="test" data-test="coolant"><span>🌡️ Проверить систему охлаждения</span><small>Уровень и состояние охлаждения</small></button>
+        <button class="test" data-test="oil"><span>🛢️ Проверить моторное масло</span><small>Уровень и состояние масла</small></button>
+        <button class="test" data-test="airFilter"><span>💨 Проверить воздушный фильтр</span><small>Состояние впуска воздуха</small></button>
+        <button class="test" data-test="intake"><span>🔍 Проверить герметичность впуска</span><small>Учебная проверка впускной системы</small></button>
+        <button class="test" data-test="maf"><span>📟 Проверить датчик расхода воздуха</span><small>Показания датчика ДМРВ</small></button>
+        <button class="test" data-test="throttle"><span>⚙️ Проверить дроссельный узел</span><small>Работа системы управления</small></button>
+        <button class="test" data-test="coolantSensor"><span>🌡️ Проверить датчик температуры</span><small>Показания температуры двигателя</small></button>
+        <button class="test" data-test="oxygen"><span>🧪 Проверить кислородный датчик</span><small>Сигнал датчика кислорода</small></button>
+        <button class="test" data-test="crankSensor"><span>🔄 Проверить датчик коленвала</span><small>Сигнал положения коленвала</small></button>
+        <button class="test" data-test="camSensor"><span>🔄 Проверить датчик распредвала</span><small>Сигнал положения распредвала</small></button>
+        <button class="test" data-test="exhaust"><span>🌫️ Проверить систему выпуска</span><small>Учебная оценка выпуска газов</small></button>
+        <button class="test" data-test="obd"><span>💻 Считать коды ошибок ЭБУ</span><small>Компьютерная диагностика</small></button>
     </div>
     <button id="diagnosticHint">💡 Подсказка по диагностике</button>
     <div id="diagnosticHintText" class="feedback muted"></div>
@@ -381,7 +393,19 @@ relay:'Цепь управления',
 charging:'Система зарядки',
 fuel:'Топливная система',
 ignition:'Система зажигания',
-fuses:'Предохранители'
+fuses:'Предохранители',
+coolant:'Система охлаждения',
+oil:'Моторное масло',
+airFilter:'Воздушный фильтр',
+intake:'Впускная система',
+maf:'Датчик расхода воздуха',
+throttle:'Дроссельный узел',
+coolantSensor:'Датчик температуры',
+oxygen:'Кислородный датчик',
+crankSensor:'Датчик коленвала',
+camSensor:'Датчик распредвала',
+exhaust:'Система выпуска',
+obd:'Коды ошибок ЭБУ'
 };
 
 let current;
@@ -449,7 +473,7 @@ function start() {
         b.classList.remove('done');
     });
 
-    $('count').textContent = '0 / 8';
+    $('count').textContent = '0 / 20';
     $('log').innerHTML = '<div class="empty">Пока нет результатов. Выбери проверку слева.</div>';
     $('latest').classList.add('hidden');
     $('diagnosis').value = '';
@@ -491,7 +515,7 @@ function test(key,btn) {
     done.add(key);
     btn.disabled = true;
     btn.classList.add('done');
-    $('count').textContent = done.size+' / 8';
+    $('count').textContent = done.size+' / 20';
 
     let result = current.tests[key] ||
         'В учебной проверке эта система не показывает признаков неисправности.';
