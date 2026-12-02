@@ -85,6 +85,19 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 .notice { font-size:12px; color:var(--m); margin-top:12px; }
 #diagnosticHint,#repairHint,#verifyHint { margin-top:9px; border-color:#a77d2e; background:#3b321f; color:#ffe0a0; }
 .hidden { display:none!important; }
+.workshop { margin-top:18px; }
+.workshop-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.workshop-head h3 { margin:0; }
+.workshop-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.upgrade { background:var(--p2); border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+.upgrade strong { font-size:15px; }
+.upgrade p { margin:0; color:var(--m); font-size:13px; flex:1; }
+.upgrade .price { color:var(--a); font-weight:800; }
+.upgrade.owned { border-color:var(--g); }
+.upgrade button { width:100%; }
+.workshop-level { color:var(--a); font-weight:800; }
+@media(max-width:760px) { .workshop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:390px) { .workshop-grid { grid-template-columns:1fr; } }
 .actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:15px; }
 .footer { margin-top:18px; text-align:center; color:var(--m); font-size:12px; }
 @media(max-width:760px) {
@@ -210,6 +223,21 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
     </div>
 </aside>
 </div>
+
+<section class="card workshop" id="workshop">
+    <div class="workshop-head">
+        <div>
+            <h3>🏗️ Улучшение мастерской</h3>
+            <p class="muted">Покупай оборудование за заработанные деньги и развивай свою мастерскую.</p>
+        </div>
+        <div>
+            <div class="pill">Уровень мастерской: <b class="workshop-level" id="workshopLevel">1</b></div>
+            <div class="pill" style="margin-top:7px">Куплено: <b id="upgradeCount">0 / 6</b></div>
+        </div>
+    </div>
+    <div class="workshop-grid" id="upgradeShop"></div>
+    <div id="shopFeedback" class="feedback" aria-live="polite"></div>
+</section>
 
 <div class="actions">
     <button id="newCase">↻ Новый учебный заказ</button>
@@ -418,9 +446,68 @@ let stats = {xp:0,money:0,jobs:0};
 let used = [];
 let carUsed = [];
 let currentCar = null;
+let workshopItems = [];
+const upgrades = [
+    {id:'bench',icon:'🧰',name:'Прочный верстак',price:10000,desc:'Обустраивает удобное рабочее место. +1 уровень мастерской.'},
+    {id:'lights',icon:'💡',name:'Профессиональное освещение',price:15000,desc:'Помогает лучше рассматривать детали в учебных заданиях. +1 уровень.'},
+    {id:'cabinet',icon:'🗄️',name:'Шкаф для инструментов',price:25000,desc:'Добавляет место для хранения оборудования. +1 уровень.'},
+    {id:'lift',icon:'🚗',name:'Автомобильный подъёмник',price:60000,desc:'Открывает следующий этап развития мастерской. +1 уровень.'},
+    {id:'scanner',icon:'💻',name:'Профессиональный диагностический сканер',price:90000,desc:'Современное оборудование для учебной диагностики. +1 уровень.'},
+    {id:'pro',icon:'🏆',name:'Комплект профессионального оборудования',price:150000,desc:'Полное оснащение учебной мастерской. +1 уровень.'}
+];
 
 function save() {
     localStorage.setItem('autostep-progress',JSON.stringify(stats));
+    localStorage.setItem('autostep-workshop',JSON.stringify(workshopItems));
+}
+function loadWorkshop() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('autostep-workshop') || '[]');
+        workshopItems = Array.isArray(saved) ? saved.filter(id=>upgrades.some(item=>item.id===id)) : [];
+    } catch(e) { workshopItems = []; }
+    renderWorkshop();
+}
+function renderWorkshop() {
+    const shop = $('upgradeShop');
+    if(!shop) return;
+    shop.innerHTML = '';
+    upgrades.forEach(item=>{
+        const owned = workshopItems.includes(item.id);
+        const card = document.createElement('div');
+        card.className = 'upgrade' + (owned ? ' owned' : '');
+        const title = document.createElement('strong');
+        title.textContent = item.icon+' '+item.name;
+        const desc = document.createElement('p');
+        desc.textContent = item.desc;
+        const price = document.createElement('div');
+        price.className = 'price';
+        price.textContent = owned ? 'Уже приобретено' : item.price.toLocaleString('ru-RU')+' ₸';
+        const button = document.createElement('button');
+        button.textContent = owned ? '✓ Куплено' : 'Купить';
+        button.disabled = owned || stats.money < item.price;
+        if(!owned) button.className = 'primary';
+        button.addEventListener('click',()=>buyUpgrade(item.id));
+        card.append(title,desc,price,button);
+        shop.append(card);
+    });
+    $('workshopLevel').textContent = 1 + workshopItems.length;
+    $('upgradeCount').textContent = workshopItems.length+' / '+upgrades.length;
+}
+function buyUpgrade(id) {
+    const item = upgrades.find(upgrade=>upgrade.id===id);
+    if(!item || workshopItems.includes(id)) return;
+    if(stats.money < item.price) {
+        $('shopFeedback').textContent = 'Недостаточно денег. Выполни ещё несколько заказов.';
+        $('shopFeedback').className = 'feedback bad';
+        return;
+    }
+    stats.money -= item.price;
+    workshopItems.push(id);
+    save();
+    updateStats();
+    renderWorkshop();
+    $('shopFeedback').textContent = 'Покупка успешна! '+item.name+' добавлен в твою мастерскую.';
+    $('shopFeedback').className = 'feedback good';
 }
 function load() {
     try {
@@ -618,8 +705,12 @@ $('newCase').addEventListener('click',start);
 $('reset').addEventListener('click',()=>{
     if(confirm('Сбросить весь сохранённый прогресс?')) {
         stats = {xp:0,money:0,jobs:0};
+        workshopItems = [];
+        localStorage.removeItem('autostep-workshop');
         save();
         updateStats();
+        renderWorkshop();
+        $('shopFeedback').textContent = 'Прогресс мастерской сброшен.';
         used = [];
         carUsed = [];
         start();
@@ -627,6 +718,7 @@ $('reset').addEventListener('click',()=>{
 });
 
 load();
+loadWorkshop();
 start();
 })();
 </script>
