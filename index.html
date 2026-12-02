@@ -802,11 +802,19 @@ function renderExamQuestion() {
     const area = $('examOptions');
     area.innerHTML = '';
     if(examLevel===3) {
-        q.options.forEach((label,index)=>{
+        const shuffledOptions = shuffle(q.options.map((label,index)=>({
+            label,
+            isCorrect: index===q.correct
+        })));
+        shuffledOptions.forEach(option=>{
             const button = document.createElement('button');
             button.className = 'exam-option';
-            button.textContent = label;
-            button.addEventListener('click',()=>answerExam(String(index),String(q.correct),button));
+            button.textContent = option.label;
+            button.addEventListener('click',()=>answerExam(
+                option.label,
+                q.options[q.correct],
+                button
+            ));
             area.append(button);
         });
     } else {
