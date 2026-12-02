@@ -282,13 +282,14 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
     <div class="workshop-head">
         <div>
             <h3>🎓 Экзамен автомеханика</h3>
-            <p class="muted">Выбери уровень сложности. В каждом экзамене 10 случайных вопросов, проходной балл — 7/10.</p>
+            <p class="muted">Выбери уровень сложности. В каждом экзамене 10 случайных вопросов, проходной балл — 7/10. Третий уровень предназначен для мастеров и преподавателей.</p>
         </div>
-        <span class="pill">2 уровня · 7/10 для сдачи</span>
+        <span class="pill">3 уровня · 7/10 для сдачи</span>
     </div>
     <div class="actions">
         <button class="primary" id="startExam">Уровень 1 — Базовый</button>
         <button id="startExamHard">Уровень 2 — Продвинутый</button>
+        <button id="startExamExpert">Уровень 3 — Экспертный</button>
     </div>
     <div id="examPanel" class="exam-panel hidden">
         <div class="exam-progress" id="examProgress">Вопрос 1 из 10</div>
@@ -743,6 +744,19 @@ function shuffle(list) {
     return a;
 }
 
+const expertExamBank = [
+{id:'e1',prompt:'При запуске напряжение аккумулятора стабильно, но на стартере значительно ниже. Управляющий сигнал есть, стартер исправен на стенде. Какой вывод наиболее обоснован?',options:['Искать повышенное сопротивление в силовой цепи или соединениях','Заменить датчик коленвала','Заменить топливный насос','Заменить генератор без дополнительных проверок'],correct:0},
+{id:'e2',prompt:'На прогретом двигателе топливные коррекции сильно положительные на холостом ходу, но приближаются к норме при повышении оборотов. Какое направление проверки логичнее?',options:['Искать неучтённый подсос воздуха во впуске','Сразу заменить катализатор','Заменить аккумулятор','Проверить только давление в шинах'],correct:0},
+{id:'e3',prompt:'Счётчик пропусков воспламенения растёт преимущественно под нагрузкой. На холостом ходу двигатель работает ровно, коррекции близки к норме. Какой подход наиболее обоснован?',options:['Сопоставить данные по цилиндрам и оценить систему зажигания в условиях проявления дефекта','Заменить все форсунки без проверок','Заменить датчик наружной температуры','Считать неисправность коробки доказанной'],correct:0},
+{id:'e4',prompt:'Передний кислородный датчик указывает на бедную смесь, коррекции положительные, а измеренное давление топлива ниже заданного. Какой вывод лучше согласуется с данными?',options:['Недостаточная подача топлива возможна; нужно подтвердить источник отклонения','Кислородный датчик точно неисправен, остальные данные не важны','Неисправен исключительно термостат','Причина обязательно в ABS'],correct:0},
+{id:'e5',prompt:'Несколько блоков одновременно зарегистрировали потерю связи после перебоев питания. Как трактовать ситуацию?',options:['Проверить общие причины: питание, массу и коммуникационную сеть','Считать все блоки неисправными одновременно','Заменить все датчики из сообщений','Игнорировать временную связь ошибок'],correct:0},
+{id:'e6',prompt:'В одном цилиндре компрессия ниже остальных; повторная проверка подтверждает отклонение. Данные зажигания и форсунки не показывают явных нарушений. Какой вывод корректен?',options:['Исследовать механическую герметичность цилиндра дополнительными тестами','Доказана неисправность ДМРВ','Заменить генератор','Достаточно стереть код ошибки'],correct:0},
+{id:'e7',prompt:'Холодный двигатель запускается нормально, после прогрева периодически глохнет. В момент отказа пропадает сигнал частоты вращения, после остывания работа восстанавливается. Что приоритетно?',options:['Проверить достоверность сигнала датчика коленвала и его цепи с учётом температуры','Заменить термостат без проверки','Проверить только давление в шинах','Считать неисправность сцепления основной'],correct:0},
+{id:'e8',prompt:'После прогрева графики переднего и заднего кислородных датчиков становятся очень похожими. Какой вывод наиболее корректен?',options:['Возможна сниженная эффективность нейтрализатора; нужно подтвердить условия теста и исключить сопутствующие причины','Катализатор гарантированно исправен','Неисправен датчик ABS','Нужно заменить аккумулятор'],correct:0},
+{id:'e9',prompt:'Уровень охлаждающей жидкости нормальный. Температура растёт преимущественно на малой скорости и снижается при хорошем встречном обдуве. Что оценить в первую очередь?',options:['Работу вентилятора, его управления и воздушный поток через радиатор','Систему зарядки аккумулятора','Датчик распредвала без анализа данных','Механизм сцепления'],correct:0},
+{id:'e10',prompt:'В памяти ЭБУ несколько кодов. Код низкого напряжения записан раньше остальных; другие ошибки разных датчиков появились позже. Какой подход профессиональнее?',options:['Учесть хронологию, проверить общие питание и массу, затем повторно оценить оставшиеся коды','Заменить все датчики по списку','Стереть ошибки и считать авто исправным','Сразу заменить блок управления'],correct:0}
+];
+
 let examQuestions = [];
 let examIndex = 0;
 let examScore = 0;
@@ -751,7 +765,7 @@ let examLevel = 1;
 
 function startExam(level=1) {
     examLevel = level;
-    examQuestions = shuffle(cases).slice(0,10);
+    examQuestions = level===3 ? shuffle(expertExamBank).slice(0,10) : shuffle(cases).slice(0,10);
     examIndex = 0;
     examScore = 0;
     examAnswered = false;
@@ -765,31 +779,47 @@ function renderExamQuestion() {
     $('examProgress').textContent = 'Уровень '+examLevel+' · Вопрос '+(examIndex+1)+' из '+examQuestions.length+' · Правильных ответов: '+examScore;
     $('examQuestion').textContent = examLevel===1
         ? 'Какая неисправность наиболее вероятно объясняет ситуацию?'
-        : 'Проанализируй результаты диагностики и выбери наиболее вероятную неисправность.';
-    let prompt = 'Жалоба клиента: '+complaints[q.id];
-    if(examLevel===2) {
-        const findings = Object.entries(q.tests || {});
-        const selectedFindings = shuffle(findings).slice(0,Math.min(findings.length,4));
-        prompt += '\n\nРезультаты проверок:\n' + selectedFindings.map(([key,value])=>'• '+(names[key] || key)+': '+value).join('\n');
-        if(!selectedFindings.length) prompt += '\nДополнительные диагностические данные отсутствуют. Ориентируйся на жалобу.';
+        : examLevel===2
+            ? 'Проанализируй результаты диагностики и выбери наиболее вероятную неисправность.'
+            : 'Экспертный разбор: выбери наиболее обоснованный профессиональный вывод.';
+    let prompt = '';
+    if(examLevel===3) {
+        prompt = q.prompt;
+    } else {
+        prompt = 'Жалоба клиента: '+complaints[q.id];
+        if(examLevel===2) {
+            const findings = Object.entries(q.tests || {});
+            const selectedFindings = shuffle(findings).slice(0,Math.min(findings.length,4));
+            prompt += '\n\nРезультаты проверок:\n' + selectedFindings.map(([key,value])=>'• '+(names[key] || key)+': '+value).join('\n');
+            if(!selectedFindings.length) prompt += '\nДополнительные диагностические данные отсутствуют. Ориентируйся на жалобу.';
+        }
     }
     $('examComplaint').textContent = prompt;
     $('examFeedback').textContent = '';
     $('examFeedback').className = 'feedback';
     $('examNext').classList.add('hidden');
     $('examNext').textContent = examIndex===examQuestions.length-1 ? 'Завершить экзамен' : 'Следующий вопрос →';
-
-    const distractors = shuffle(cases.filter(item=>item.id!==q.id)).slice(0,3);
-    const options = shuffle([q,...distractors]);
     const area = $('examOptions');
     area.innerHTML = '';
-    options.forEach(option=>{
-        const button = document.createElement('button');
-        button.className = 'exam-option';
-        button.textContent = option.name;
-        button.addEventListener('click',()=>answerExam(option.id,q.id,button));
-        area.append(button);
-    });
+    if(examLevel===3) {
+        q.options.forEach((label,index)=>{
+            const button = document.createElement('button');
+            button.className = 'exam-option';
+            button.textContent = label;
+            button.addEventListener('click',()=>answerExam(String(index),String(q.correct),button));
+            area.append(button);
+        });
+    } else {
+        const distractors = shuffle(cases.filter(item=>item.id!==q.id)).slice(0,3);
+        const options = shuffle([q,...distractors]);
+        options.forEach(option=>{
+            const button = document.createElement('button');
+            button.className = 'exam-option';
+            button.textContent = option.name;
+            button.addEventListener('click',()=>answerExam(option.id,q.id,button));
+            area.append(button);
+        });
+    }
 }
 function answerExam(selectedId,correctId,chosenButton) {
     if(examAnswered) return;
@@ -799,12 +829,12 @@ function answerExam(selectedId,correctId,chosenButton) {
     document.querySelectorAll('#examOptions button').forEach(button=>{
         button.disabled = true;
         const option = examQuestions[examIndex];
-        if(button.textContent===option.name) button.classList.add('correct');
+        if(examLevel===3 ? button.textContent===option.options[option.correct] : button.textContent===option.name) button.classList.add('correct');
     });
     if(!correct) chosenButton.classList.add('wrong');
     $('examFeedback').textContent = correct
         ? 'Верно! Хорошо определена вероятная причина.'
-        : 'Не совсем. Правильный ответ: '+examQuestions[examIndex].name+'.';
+        : 'Не совсем. Правильный ответ: '+(examLevel===3 ? examQuestions[examIndex].options[examQuestions[examIndex].correct] : examQuestions[examIndex].name)+'.';
     $('examFeedback').className = 'feedback '+(correct?'good':'bad');
     $('examNext').classList.remove('hidden');
 }
