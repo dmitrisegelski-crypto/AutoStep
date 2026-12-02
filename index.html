@@ -282,12 +282,13 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
     <div class="workshop-head">
         <div>
             <h3>🎓 Экзамен автомеханика</h3>
-            <p class="muted">Проверь знания без подсказок. В экзамене 10 случайных вопросов по неисправностям AutoStep.</p>
+            <p class="muted">Выбери уровень сложности. В каждом экзамене 10 случайных вопросов, проходной балл — 7/10.</p>
         </div>
-        <span class="pill">10 вопросов · проходной балл 7/10</span>
+        <span class="pill">2 уровня · 7/10 для сдачи</span>
     </div>
     <div class="actions">
-        <button class="primary" id="startExam">Начать экзамен</button>
+        <button class="primary" id="startExam">Уровень 1 — Базовый</button>
+        <button id="startExamHard">Уровень 2 — Продвинутый</button>
     </div>
     <div id="examPanel" class="exam-panel hidden">
         <div class="exam-progress" id="examProgress">Вопрос 1 из 10</div>
@@ -746,23 +747,33 @@ let examQuestions = [];
 let examIndex = 0;
 let examScore = 0;
 let examAnswered = false;
+let examLevel = 1;
 
-function startExam() {
+function startExam(level=1) {
+    examLevel = level;
     examQuestions = shuffle(cases).slice(0,10);
     examIndex = 0;
     examScore = 0;
     examAnswered = false;
     $('examResult').classList.add('hidden');
     $('examPanel').classList.remove('hidden');
-    $('startExam').textContent = 'Начать заново';
     renderExamQuestion();
 }
 function renderExamQuestion() {
     const q = examQuestions[examIndex];
     examAnswered = false;
-    $('examProgress').textContent = 'Вопрос '+(examIndex+1)+' из '+examQuestions.length+' · Правильных ответов: '+examScore;
-    $('examQuestion').textContent = 'Какая неисправность наиболее вероятно объясняет ситуацию?';
-    $('examComplaint').textContent = 'Жалоба клиента: '+complaints[q.id];
+    $('examProgress').textContent = 'Уровень '+examLevel+' · Вопрос '+(examIndex+1)+' из '+examQuestions.length+' · Правильных ответов: '+examScore;
+    $('examQuestion').textContent = examLevel===1
+        ? 'Какая неисправность наиболее вероятно объясняет ситуацию?'
+        : 'Проанализируй результаты диагностики и выбери наиболее вероятную неисправность.';
+    let prompt = 'Жалоба клиента: '+complaints[q.id];
+    if(examLevel===2) {
+        const findings = Object.entries(q.tests || {});
+        const selectedFindings = shuffle(findings).slice(0,Math.min(findings.length,4));
+        prompt += '\n\nРезультаты проверок:\n' + selectedFindings.map(([key,value])=>'• '+(names[key] || key)+': '+value).join('\n');
+        if(!selectedFindings.length) prompt += '\nДополнительные диагностические данные отсутствуют. Ориентируйся на жалобу.';
+    }
+    $('examComplaint').textContent = prompt;
     $('examFeedback').textContent = '';
     $('examFeedback').className = 'feedback';
     $('examNext').classList.add('hidden');
@@ -818,11 +829,10 @@ function finishExam() {
     updateStats();
     $('examResult').innerHTML = '';
     const heading = document.createElement('h4');
-    heading.textContent = passed ? '🏆 Экзамен сдан!' : 'Экзамен завершён';
+    heading.textContent = passed ? '🏆 Уровень '+examLevel+' сдан!' : 'Уровень '+examLevel+' завершён';
     const detail = document.createElement('p');
     detail.textContent = 'Результат: '+examScore+' из 10. '+(passed?'Ты набрал проходной балл.':'Для сдачи нужно ответить правильно минимум на 7 вопросов.')+' Награда: +'+earnedXP+' XP и +'+earnedMoney.toLocaleString('ru-RU')+' ₸.';
     $('examResult').append(heading,detail);
-    $('startExam').textContent = 'Пересдать экзамен';
 }
 
 function start() {
@@ -1006,7 +1016,8 @@ function verify() {
 document.querySelectorAll('[data-test]').forEach(b=>{
     b.addEventListener('click',()=>test(b.dataset.test,b));
 });
-$('startExam').addEventListener('click',startExam);
+$('startExam').addEventListener('click',()=>startExam(1));
+$('startExamHard').addEventListener('click',()=>startExam(2));
 $('examNext').addEventListener('click',nextExamQuestion);
 $('openTutorial').addEventListener('click',openTutorial);
 $('closeTutorial').addEventListener('click',closeTutorial);
