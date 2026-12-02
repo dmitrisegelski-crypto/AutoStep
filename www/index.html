@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="author" content="Щегельский Дмитрий и Плешко Иван">
+<title>AutoStep — учебная автомастерская</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg:#101820;
+    --p:#182530;
+    --p2:#202f3b;
+    --line:#304451;
+    --t:#edf4f7;
+    --m:#9eb0ba;
+    --a:#f3b642;
+    --g:#59c58a;
+    --r:#ef7777;
+    --b:#71b9ed;
+}
+* { box-sizing:border-box; }
+body {
+    margin:0;
+    background:radial-gradient(circle at 80% 0%,#203544 0,transparent 35%),var(--bg);
+    color:var(--t);
+    font:16px/1.5 system-ui,Arial,sans-serif;
+}
+button,input { font:inherit; }
+button {
+    cursor:pointer;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#263946;
+    color:var(--t);
+    padding:12px 15px;
+    min-height:46px;
+    transition:.15s;
+}
+button:hover { border-color:var(--a); transform:translateY(-1px); }
+button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+button.primary { background:var(--a); color:#17212a; font-weight:800; }
+.wrap { max-width:1120px; margin:auto; padding:22px 18px 50px; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:22px; }
+.brand { display:flex; align-items:center; gap:12px; }
+.logo {
+    width:46px; height:46px; border-radius:14px; background:var(--a);
+    color:#17212a; display:grid; place-items:center; font-size:24px; font-weight:900;
+}
+.brand h1 { font-size:21px; margin:0; }
+.brand p { margin:0; color:var(--m); font-size:12px; }
+.stats { display:flex; gap:8px; flex-wrap:wrap; }
+.pill { background:var(--p); border:1px solid var(--line); border-radius:99px; padding:8px 12px; font-size:13px; color:var(--m); }
+.pill b { color:var(--t); }
+.hero { padding:26px; border:1px solid var(--line); border-radius:22px; background:linear-gradient(135deg,#1b2b36,#17232d); margin-bottom:18px; }
+.eyebrow { color:var(--a); font-size:12px; font-weight:800; letter-spacing:1.4px; }
+.hero h2 { font-size:clamp(25px,5vw,38px); line-height:1.12; margin:8px 0 10px; }
+.hero p { color:var(--m); max-width:720px; margin:0; }
+.grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr); gap:16px; }
+.card { background:var(--p); border:1px solid var(--line); border-radius:18px; padding:20px; min-width:0; }
+.card h3 { margin:0 0 12px; font-size:18px; }
+.vehicle { display:flex; gap:15px; align-items:center; padding:14px; background:var(--p2); border-radius:14px; margin:14px 0; }
+.caricon { font-size:40px; }
+.vehicle strong { display:block; font-size:17px; }
+.muted { color:var(--m); }
+.complaint { border-left:3px solid var(--a); padding:10px 14px; background:#f3b64212; border-radius:0 10px 10px 0; margin:14px 0; }
+.history-card { margin:14px 0 18px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--p2); }
+.history-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; font-weight:800; }
+.history-tag { color:var(--a); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+.history-customer { color:var(--t); font-size:13px; font-weight:700; margin-bottom:10px; }
+.history-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.history-grid div { padding:9px; border-radius:8px; background:#ffffff08; min-width:0; }
+.history-grid small { display:block; color:var(--m); font-size:11px; margin-bottom:4px; }
+.history-grid b { font-size:13px; }
+.history-row { margin-top:7px; color:var(--m); font-size:12px; line-height:1.45; }
+.history-row b { color:var(--t); }
+.section-title { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:20px 0 10px; }
+.section-title h3 { margin:0; }
+.difficulty-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:16px 0 8px; padding:13px; background:var(--p2); border:1px solid var(--line); border-radius:12px; }
+.difficulty-row label { font-weight:700; }
+.difficulty-row select { min-height:42px; max-width:100%; padding:9px 12px; color:var(--t); background:#101b23; border:1px solid var(--line); border-radius:10px; }
+.tests { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.test { display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:5px; background:var(--p2); padding:14px; }
+.test small { color:var(--m); font-size:12px; }
+.test.done { border-color:#4b9a75; }
+.result { margin-top:14px; padding:14px; border:1px solid var(--line); border-radius:12px; background:#111c24; }
+.result h4 { margin:0 0 5px; }
+.result p { margin:0; color:#c5d2d9; }
+.log { display:flex; flex-direction:column; gap:9px; max-height:300px; overflow:auto; }
+.logitem { border-left:2px solid var(--b); padding:5px 10px; background:#ffffff08; border-radius:0 8px 8px 0; font-size:14px; }
+.empty { color:var(--m); font-size:14px; padding:12px; background:#ffffff08; border-radius:10px; }
+.formrow { display:flex; gap:8px; margin-top:10px; }
+.formrow input { flex:1; min-width:0; background:#101b23; color:var(--t); border:1px solid var(--line); border-radius:10px; padding:12px; }
+.feedback { margin-top:10px; font-size:14px; min-height:22px; }
+.good { color:var(--g); }
+.bad { color:var(--r); }
+.notice { font-size:12px; color:var(--m); margin-top:12px; }
+#diagnosticHint,#repairHint,#verifyHint { margin-top:9px; border-color:#a77d2e; background:#3b321f; color:#ffe0a0; }
+.hidden { display:none!important; }
+.tutorial-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:#050b10dc; }
+.tutorial-overlay.hidden { display:none!important; }
+.tutorial-box { width:min(100%,560px); padding:24px; border:1px solid var(--line); border-radius:20px; background:#182530; box-shadow:0 24px 80px #0009; }
+.tutorial-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.tutorial-top button { min-width:44px; padding:8px; }
+.tutorial-progress { height:7px; overflow:hidden; background:#0e1921; border-radius:99px; margin:18px 0 10px; }
+.tutorial-progress div { width:14.285%; height:100%; background:var(--a); transition:width .2s; }
+.tutorial-step { color:var(--a); font-size:13px; font-weight:800; }
+.tutorial-box h2 { margin:8px 0; font-size:25px; }
+.tutorial-box p { color:#c5d2d9; min-height:76px; }
+.tutorial-tip { padding:12px; border-radius:11px; background:#f3b64212; border-left:3px solid var(--a); color:#ffe0a0; font-size:14px; }
+.tutorial-actions { display:flex; justify-content:space-between; gap:10px; margin-top:20px; }
+.tutorial-actions button { flex:1; }
+.workshop { margin-top:18px; }
+.workshop-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.workshop-head h3 { margin:0; }
+.workshop-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.upgrade { background:var(--p2); border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+.upgrade strong { font-size:15px; }
+.upgrade p { margin:0; color:var(--m); font-size:13px; flex:1; }
+.upgrade .price { color:var(--a); font-weight:800; }
+.upgrade.owned { border-color:var(--g); }
+.upgrade button { width:100%; }
+.workshop-level { color:var(--a); font-weight:800; }
+.exam { margin-top:18px; }
+.exam-panel { background:var(--p2); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:12px; }
+.exam-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:14px; }
+.exam-option { text-align:left; min-height:54px; }
+.exam-option.correct { border-color:var(--g); background:#214333; }
+.exam-option.wrong { border-color:var(--r); background:#482929; }
+.exam-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.exam-progress { color:var(--a); font-weight:800; font-size:13px; }
+.exam-timer { padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:#ffffff0a; font-weight:900; font-variant-numeric:tabular-nums; }
+.exam-timer.warning { color:var(--r); border-color:var(--r); animation:timerPulse 1s infinite alternate; }
+@keyframes timerPulse { from { opacity:1; } to { opacity:.55; } }
+.exam-question { font-size:18px; font-weight:800; margin:8px 0; }
+@media(max-width:520px) { .exam-options { grid-template-columns:1fr; } }
+
+@media(max-width:760px) { .workshop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:390px) { .workshop-grid { grid-template-columns:1fr; } }
+.actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:15px; }
+.footer { margin-top:18px; text-align:center; color:var(--m); font-size:12px; }
+@media(max-width:760px) {
+    .wrap { padding:14px 12px 35px; }
+    .grid { grid-template-columns:1fr; }
+    .top { align-items:flex-start; flex-direction:column; }
+    .stats { width:100%; }
+    .card { padding:16px; }
+    .hero { padding:20px; }
+}
+@media(max-width:390px) {
+    .tests { grid-template-columns:1fr; }
+    .formrow { flex-direction:column; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<header class="top">
+    <div class="brand">
+        <div class="logo">A</div>
+        <div>
+            <h1>AutoStep</h1>
+            <p>УЧЕБНАЯ АВТОМАСТЕРСКАЯ</p>
+        </div>
+    </div>
+    <div class="stats">
+        <div class="pill">⭐ Опыт: <b id="xp">0</b> XP</div>
+        <div class="pill">💰 Баланс: <b id="money">0</b> ₸</div>
+        <div class="pill">🔧 Заказов: <b id="jobs">0</b></div>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="eyebrow">Практика диагностики · Уровень 1</div>
+    <h2>Найди неисправность сам.</h2>
+    <p>
+        Клиент описывает проблему, а ты решаешь, что проверить.
+        Изучай результаты диагностики, собирай доказательства
+        и только потом называй причину и способ ремонта.
+    </p>
+    <button class="primary" id="openTutorial" style="margin-top:16px">🎓 Как пользоваться AutoStep</button>
+</section>
+
+<div class="tutorial-overlay hidden" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+    <div class="tutorial-box">
+        <div class="tutorial-top">
+            <span class="eyebrow">ОБУЧЕНИЕ AUTOSTEP</span>
+            <button id="closeTutorial" aria-label="Закрыть обучение">✕</button>
+        </div>
+        <div class="tutorial-progress"><div id="tutorialProgressBar"></div></div>
+        <div class="tutorial-step" id="tutorialStepNumber">Шаг 1 из 7</div>
+        <h2 id="tutorialTitle">Добро пожаловать в AutoStep!</h2>
+        <p id="tutorialText"></p>
+        <div class="tutorial-tip" id="tutorialTip"></div>
+        <div class="tutorial-actions">
+            <button id="tutorialBack">← Назад</button>
+            <button class="primary" id="tutorialNext">Далее →</button>
+        </div>
+    </div>
+</div>
+
+<div class="grid">
+<main class="card">
+    <h3>📋 Заказ клиента</h3>
+    <div class="vehicle">
+        <div class="caricon">🚗</div>
+        <div>
+            <strong id="carName">Volkswagen Golf</strong>
+            <span class="muted" id="carMeta">2012 · Бензиновый двигатель</span>
+        </div>
+    </div>
+    <div class="complaint">
+        <b>Жалоба клиента:</b><br>
+        <span id="complaintText">Автомобиль не заводится.</span>
+    </div>
+    <div class="history-card">
+        <div class="history-heading"><span>🗂️ История автомобиля</span><span class="history-tag">Со слов клиента</span></div>
+        <div class="history-customer" id="customerName">Клиент: —</div>
+        <div class="history-grid">
+            <div><small>Пробег</small><b id="historyMileage">—</b></div>
+            <div><small>Последнее обслуживание</small><b id="historyService">—</b></div>
+        </div>
+        <div class="history-row"><b>Что ремонтировали:</b> <span id="historyRepairs">—</span></div>
+        <div class="history-row"><b>Обслуживание:</b> <span id="historyMaintenance">—</span></div>
+        <div class="history-row"><b>Когда появилась проблема:</b> <span id="historyOnset">—</span></div>
+        <div class="history-row"><b>Дополнительные сведения:</b> <span id="historyNotes">—</span></div>
+    </div>
+    <p class="muted">
+        Определи, почему автомобиль не работает.
+        Сначала проверь доступные системы и сравни результаты.
+    </p>
+    <div class="difficulty-row">
+        <label for="difficulty">🎚️ Сложность заказа</label>
+        <select id="difficulty">
+            <option value="5">Лёгкий — 5 проверок</option>
+            <option value="8">Средний — 8 проверок</option>
+            <option value="20" selected>Сложный — 20 проверок</option>
+        </select>
+    </div>
+    <div class="section-title">
+        <h3>🧰 Диагностические проверки</h3>
+        <span class="pill" id="count">0 / 20</span>
+    </div>
+    <div class="tests" id="tests">
+        <button class="test" data-test="battery"><span>🔋 Проверить аккумулятор</span><small>Состояние заряда</small></button>
+        <button class="test" data-test="terminals"><span>🔩 Осмотреть клеммы</span><small>Состояние соединений</small></button>
+        <button class="test" data-test="starter"><span>⚙️ Проверить стартер</span><small>Цепь запуска</small></button>
+        <button class="test" data-test="relay"><span>🔌 Проверить цепь управления</span><small>Работа реле</small></button>
+        <button class="test" data-test="charging"><span>📈 Проверить зарядку</span><small>Система зарядки</small></button>
+        <button class="test" data-test="fuel"><span>⛽ Проверить подачу топлива</span><small>Топливная система</small></button>
+        <button class="test" data-test="ignition"><span>⚡ Проверить зажигание</span><small>Система зажигания</small></button>
+        <button class="test" data-test="fuses"><span>🧯 Проверить предохранители</span><small>Электрические цепи</small></button>
+        <button class="test" data-test="coolant"><span>🌡️ Проверить систему охлаждения</span><small>Уровень и состояние охлаждения</small></button>
+        <button class="test" data-test="oil"><span>🛢️ Проверить моторное масло</span><small>Уровень и состояние масла</small></button>
+        <button class="test" data-test="airFilter"><span>💨 Проверить воздушный фильтр</span><small>Состояние впуска воздуха</small></button>
+        <button class="test" data-test="intake"><span>🔍 Проверить герметичность впуска</span><small>Учебная проверка впускной системы</small></button>
+        <button class="test" data-test="maf"><span>📟 Проверить датчик расхода воздуха</span><small>Показания датчика ДМРВ</small></button>
+        <button class="test" data-test="throttle"><span>⚙️ Проверить дроссельный узел</span><small>Работа системы управления</small></button>
+        <button class="test" data-test="coolantSensor"><span>🌡️ Проверить датчик температуры</span><small>Показания температуры двигателя</small></button>
+        <button class="test" data-test="oxygen"><span>🧪 Проверить кислородный датчик</span><small>Сигнал датчика кислорода</small></button>
+        <button class="test" data-test="crankSensor"><span>🔄 Проверить датчик коленвала</span><small>Сигнал положения коленвала</small></button>
+        <button class="test" data-test="camSensor"><span>🔄 Проверить датчик распредвала</span><small>Сигнал положения распредвала</small></button>
+        <button class="test" data-test="exhaust"><span>🌫️ Проверить систему выпуска</span><small>Учебная оценка выпуска газов</small></button>
+        <button class="test" data-test="obd"><span>💻 Считать коды ошибок ЭБУ</span><small>Компьютерная диагностика</small></button>
+    </div>
+    <button id="diagnosticHint">💡 Подсказка по диагностике</button>
+    <div id="diagnosticHintText" class="feedback muted"></div>
+    <div id="latest" class="result hidden"><h4>Результат проверки</h4><p></p></div>
+    <div class="notice">
+        Проверки виртуальные и учебные. Они не являются инструкцией
+        по работе с реальным автомобилем.
+    </div>
+</main>
+
+<aside class="card">
+    <h3>🗒️ Журнал диагностики</h3>
+    <p class="muted">Здесь сохраняются результаты выполненных проверок.</p>
+    <div id="log" class="log"><div class="empty">Пока нет результатов.</div></div>
+    <div class="section-title"><h3>🧠 Твой диагноз</h3></div>
+    <p class="muted">Напиши предполагаемую причину неисправности.</p>
+    <div class="formrow">
+        <input id="diagnosis" placeholder="Например: неисправность...">
+        <button id="diagnose" class="primary">Проверить</button>
+    </div>
+    <div id="diagFeedback" class="feedback"></div>
+    <div id="repairArea" class="hidden">
+        <div class="section-title"><h3>🛠️ Выбери ремонт</h3></div>
+        <button id="repairHint">💡 Подсказка по ремонту</button>
+        <div id="repairHintText" class="feedback muted"></div>
+        <div id="repairOptions" class="tests"></div>
+        <div id="repairFeedback" class="feedback"></div>
+    </div>
+    <div id="finishArea" class="hidden">
+        <div class="section-title"><h3>✅ Контрольная проверка</h3></div>
+        <p class="muted">Проверь результат после ремонта.</p>
+        <button id="verify" class="primary">Проверить результат ремонта</button>
+        <button id="verifyHint">💡 Подсказка по проверке</button>
+        <div id="verifyHintText" class="feedback muted"></div>
+        <div id="finishFeedback" class="feedback"></div>
+    </div>
+</aside>
+</div>
+
+
+<section class="card exam" id="exam">
+    <div class="workshop-head">
+        <div>
+            <h3>🎓 Экзамен автомеханика</h3>
+            <p class="muted">Выбери уровень сложности. В каждом экзамене 10 случайных вопросов, проходной балл — 7/10. Третий уровень предназначен для мастеров и преподавателей.</p>
+        </div>
+        <span class="pill">3 уровня · 7/10 для сдачи</span>
+    </div>
+    <div class="actions">
+        <button class="primary" id="startExam">Уровень 1 — Базовый</button>
+        <button id="startExamHard">Уровень 2 — Продвинутый</button>
+        <button id="startExamExpert">Уровень 3 — Экспертный</button>
+    </div>
+    <div id="examPanel" class="exam-panel hidden">
+        <div class="exam-topline">
+            <div class="exam-progress" id="examProgress">Вопрос 1 из 10</div>
+            <div class="exam-timer" id="examTimer" aria-live="off">⏱ Осталось: 10:00</div>
+        </div>
+        <div class="exam-question" id="examQuestion"></div>
+        <p class="muted" id="examComplaint"></p>
+        <div class="exam-options" id="examOptions"></div>
+        <div id="examFeedback" class="feedback" aria-live="polite"></div>
+        <div class="actions">
+            <button class="primary hidden" id="examNext">Следующий вопрос →</button>
+        </div>
+    </div>
+    <div id="examResult" class="result hidden" aria-live="polite"></div>
+</section>
+
+<section class="card workshop" id="workshop">
+    <div class="workshop-head">
+        <div>
+            <h3>🏗️ Улучшение мастерской</h3>
+            <p class="muted">Покупай оборудование за заработанные деньги и развивай свою мастерскую.</p>
+        </div>
+        <div>
+            <div class="pill">Уровень мастерской: <b class="workshop-level" id="workshopLevel">1</b></div>
+            <div class="pill" style="margin-top:7px">Куплено: <b id="upgradeCount">0 / 6</b></div>
+        </div>
+    </div>
+    <div class="workshop-grid" id="upgradeShop"></div>
+    <div id="shopFeedback" class="feedback" aria-live="polite"></div>
+</section>
+
+<div class="actions">
+    <button id="newCase">↻ Новый учебный заказ</button>
+    <button id="reset">Сбросить прогресс</button>
+</div>
+<div class="footer">© 2026 Щегельский Дмитрий и Плешко Иван. Все права защищены.<br>AutoStep · Учебный симулятор автомеханика</div>
+</div>
+
+<script>
+(()=>{
+const $ = id => document.getElementById(id);
+
+const storage = {
+    getItem(key) {
+        try {
+            return window.localStorage.getItem(key);
+        } catch (e) {
+            return null;
+        }
+    },
+
+    setItem(key, value) {
+        try {
+            window.localStorage.setItem(key, value);
+        } catch (e) {
+            console.warn('Сохранение недоступно:', e);
+        }
+    },
+
+    removeItem(key) {
+        try {
+            window.localStorage.removeItem(key);
+        } catch (e) {
+            console.warn('Удаление недоступно:', e);
+        }
+    }
+};
+
+const cars = [
+{make:'Volkswagen',model:'Golf',year:2012,engine:'Бензиновый двигатель'},
+{make:'Toyota',model:'Corolla',year:2015,engine:'Бензиновый двигатель'},
+{make:'Ford',model:'Focus',year:2013,engine:'Бензиновый двигатель'},
+{make:'BMW',model:'3 Series',year:2014,engine:'Бензиновый двигатель'},
+{make:'Mercedes-Benz',model:'C-Class',year:2016,engine:'Дизельный двигатель'},
+{make:'Audi',model:'A4',year:2015,engine:'Бензиновый двигатель'},
+{make:'Hyundai',model:'Elantra',year:2017,engine:'Бензиновый двигатель'},
+{make:'Kia',model:'Rio',year:2018,engine:'Бензиновый двигатель'},
+{make:'Renault',model:'Logan',year:2016,engine:'Бензиновый двигатель'},
+{make:'Nissan',model:'Qashqai',year:2017,engine:'Бензиновый двигатель'},
+{make:'Mazda',model:'3',year:2014,engine:'Бензиновый двигатель'},
+{make:'Chevrolet',model:'Cruze',year:2015,engine:'Бензиновый двигатель'},
+{make:'Honda',model:'Civic',year:2016,engine:'Бензиновый двигатель'},
+{make:'Skoda',model:'Octavia',year:2018,engine:'Бензиновый двигатель'},
+{make:'Lada',model:'Vesta',year:2019,engine:'Бензиновый двигатель'},
+{make:'Mitsubishi',model:'Lancer',year:2013,engine:'Бензиновый двигатель'},
+{make:'Peugeot',model:'308',year:2016,engine:'Дизельный двигатель'},
+{make:'Opel',model:'Astra',year:2015,engine:'Бензиновый двигатель'}
+];
+
+const complaints = {
+battery:'Двигатель запускается с трудом, стартер вращается медленно.',
+terminals:'Запуск происходит нестабильно, электрооборудование работает с перебоями.',
+relay:'При попытке запуска стартер не срабатывает, приборная панель включается.',
+starter:'Электрооборудование включается, но стартер не проворачивает двигатель.',
+alternator:'После поездок аккумулятор постепенно теряет заряд.',
+fuel:'Стартер вращает двигатель, но мотор не запускается.',
+ignition:'Стартер вращает двигатель, но мотор работает с перебоями.',
+fuse:'Некоторые электрические системы не включаются.',
+canBus:'На приборной панели появляются разные предупреждения, связь с электронными системами нестабильна.',
+gearbox:'Коробка передач переключается с задержкой, на панели появляется предупреждение трансмиссии.',
+crankSensor:'Двигатель иногда глохнет или не запускается, электронная система фиксирует ошибку сигнала коленвала.',
+camSensor:'Двигатель работает нестабильно, система управления фиксирует ошибку положения распредвала.',
+thermostat:'Двигатель прогревается слишком долго или температура в учебной модели отклоняется от нормы.',
+coolingFan:'При работе двигателя система охлаждения показывает повышенную температуру.',
+absSensor:'На панели горит предупреждение ABS, система фиксирует некорректный сигнал скорости колеса.',
+clutch:'Переключение передач сопровождается пробуксовкой в учебном сценарии.'
+};
+
+
+// История обслуживания привязана к типу неисправности. Варианты чередуются между заказами.
+const customerNames = ['Александр','Данияр','Илья','Марат','Сергей','Тимур','Андрей','Никита','Руслан','Ерлан','Максим','Артём'];
+const customerHistories = {
+battery:[
+{mileage:'168 400 км',service:'4 месяца назад',repairs:'Свечи зажигания и моторное масло.',maintenance:'Плановое ТО проводилось нерегулярно.',onset:'Последние две недели двигатель всё труднее запускать по утрам.',notes:'Автомобиль несколько дней стоял без поездок.'},
+{mileage:'92 700 км',service:'2 месяца назад',repairs:'Масло и воздушный фильтр.',maintenance:'Аккумулятор установлен около четырёх лет назад.',onset:'Проблема появилась после холодной ночи.',notes:'Клиент замечает, что стартер крутит медленнее обычного.'}],
+terminals:[
+{mileage:'143 200 км',service:'3 недели назад',repairs:'Меняли аккумулятор.',maintenance:'После замены клеммы повторно не проверяли.',onset:'Симптомы начались сразу после установки аккумулятора.',notes:'Иногда приборная панель мигает при запуске.'},
+{mileage:'201 000 км',service:'8 месяцев назад',repairs:'Ремонтировали проводку освещения.',maintenance:'Аккумулятор проверяли полгода назад.',onset:'Перебои усиливаются на неровной дороге.',notes:'Клиент уже пробовал запускать двигатель несколько раз.'}],
+relay:[
+{mileage:'119 600 км',service:'5 месяцев назад',repairs:'Меняли стартерное реле не приходилось.',maintenance:'Плановое обслуживание выполнено недавно.',onset:'Сначала запуск был нестабильным, теперь стартер иногда молчит.',notes:'Приборная панель включается как обычно.'}],
+starter:[
+{mileage:'187 300 км',service:'6 месяцев назад',repairs:'Аккумулятор и ремень генератора.',maintenance:'Состояние стартера давно не проверяли.',onset:'Слышны отдельные щелчки, но двигатель не проворачивается.',notes:'Клиент сообщает, что проблема постепенно усиливалась.'}],
+alternator:[
+{mileage:'156 800 км',service:'1 месяц назад',repairs:'Установили новый аккумулятор.',maintenance:'До замены аккумулятора систему зарядки отдельно не проверяли.',onset:'Новый аккумулятор тоже начал разряжаться через несколько поездок.',notes:'На панели иногда загорается индикатор аккумулятора.'}],
+fuel:[
+{mileage:'132 500 км',service:'2 месяца назад',repairs:'Заменили топливный фильтр.',maintenance:'Топливо обычно заправляют на разных АЗС.',onset:'Двигатель сначала запускался со второй попытки, затем перестал запускаться.',notes:'Стартер вращает двигатель привычно.'}],
+ignition:[
+{mileage:'174 100 км',service:'7 месяцев назад',repairs:'Свечи зажигания меняли около года назад.',maintenance:'Катушки отдельно не диагностировали.',onset:'Перебои усиливаются при ускорении.',notes:'На холостом ходу двигатель иногда работает неровно.'}],
+fuse:[
+{mileage:'98 300 км',service:'2 недели назад',repairs:'Устанавливали дополнительное электрооборудование.',maintenance:'Электрические цепи после установки не проверяли.',onset:'Часть оборудования перестала работать после недавних работ.',notes:'Клиент не знает, какие именно цепи подключались.'}],
+canBus:[
+{mileage:'210 500 км',service:'10 дней назад',repairs:'Снимали аккумулятор и устанавливали мультимедийную систему.',maintenance:'После работ электронные блоки полностью не проверяли.',onset:'Предупреждения появились на следующий день.',notes:'Одновременно возникают сообщения о разных системах.'}],
+gearbox:[
+{mileage:'189 000 км',service:'11 месяцев назад',repairs:'Масло в коробке передач меняли давно.',maintenance:'История обслуживания трансмиссии неполная.',onset:'Задержки переключения постепенно участились за последний месяц.',notes:'На холодную симптомы заметнее.'}],
+crankSensor:[
+{mileage:'146 700 км',service:'4 месяца назад',repairs:'Меняли ремень навесного оборудования.',maintenance:'Датчики двигателя ранее не меняли.',onset:'После прогрева двигатель иногда глохнет.',notes:'После небольшой паузы двигатель снова может запуститься.'}],
+camSensor:[
+{mileage:'121 900 км',service:'3 месяца назад',repairs:'Проводили работы с приводом ГРМ.',maintenance:'После ремонта повторную проверку сигналов датчиков не выполняли.',onset:'Нестабильная работа появилась после обслуживания.',notes:'Иногда запуск занимает больше времени.'}],
+thermostat:[
+{mileage:'163 400 км',service:'9 месяцев назад',repairs:'Меняли охлаждающую жидкость.',maintenance:'Систему охлаждения после этого проверяли только визуально.',onset:'Двигатель стал дольше прогреваться примерно неделю назад.',notes:'В салоне печка начинает греть позже обычного.'}],
+coolingFan:[
+{mileage:'177 600 км',service:'5 месяцев назад',repairs:'Ремонтировали радиатор кондиционера.',maintenance:'Работу вентилятора после ремонта отдельно не проверяли.',onset:'Температура растёт преимущественно в пробках.',notes:'На трассе температура обычно возвращается к норме.'}],
+absSensor:[
+{mileage:'134 200 км',service:'2 недели назад',repairs:'Меняли передние тормозные колодки.',maintenance:'Датчики скорости колёс после работ не проверяли.',onset:'Индикатор ABS загорелся после обслуживания тормозов.',notes:'Обычное торможение по ощущениям не изменилось.'}],
+clutch:[
+{mileage:'198 800 км',service:'1 год назад',repairs:'Сцепление ранее не меняли.',maintenance:'Автомобиль часто используется в городских пробках.',onset:'Пробуксовка стала заметна при ускорении в последние дни.',notes:'Педаль сцепления ощущается иначе, чем раньше.'}]
+};
+
+const cases = [
+{
+id:'battery',
+name:'Разряженный аккумулятор',
+keywords:['аккумулятор','батаре','разряд','низкий заряд'],
+repair:'Зарядить аккумулятор и повторно оценить его состояние',
+tests:{
+battery:'Напряжение ниже учебного нормального диапазона. Данные указывают на недостаточный заряд.',
+terminals:'Клеммы визуально чистые, признаков плохого контакта нет.',
+starter:'Стартер исправен по результатам условного теста.',
+relay:'Цепь управления стартером проходит учебную проверку.',
+charging:'По истории последней поездки система зарядки работала штатно.',
+fuel:'Топливная система не связана с выявленным симптомом.',
+ignition:'Система зажигания проходит учебную проверку.',
+fuses:'Проверяемые предохранители исправны.'
+}
+},
+{
+id:'terminals',
+name:'Плохой контакт клемм аккумулятора',
+keywords:['клемм','контакт','соединен','окислен'],
+repair:'Восстановить надёжность соединений клемм в учебном сценарии',
+tests:{
+battery:'Напряжение аккумулятора находится в нормальном диапазоне.',
+terminals:'Обнаружено повышенное сопротивление в соединении одной из клемм.',
+starter:'Стартер исправен, но питание может поступать нестабильно.',
+relay:'Управляющий сигнал присутствует.',
+charging:'Система зарядки работала штатно.',
+fuel:'Топливная система исправна.',
+ignition:'Система зажигания исправна.',
+fuses:'Проверяемые предохранители исправны.'
+}
+},
+{
+id:'relay',
+name:'Неисправность реле стартера',
+keywords:['реле','управлен','цепь запуска','сигнал стартера'],
+repair:'Заменить неисправное реле стартера',
+tests:{
+battery:'Аккумулятор заряжен.',
+terminals:'Соединения аккумулятора исправны.',
+starter:'Стартер проходит условную проверку.',
+relay:'При команде запуска управляющий сигнал не проходит через реле.',
+charging:'Система зарядки работала штатно.',
+fuel:'Топливная система исправна.',
+ignition:'Система зажигания исправна.',
+fuses:'Проверяемые предохранители исправны.'
+}
+},
+{
+id:'starter',
+name:'Неисправность стартера',
+keywords:['стартер','электродвигатель стартера','мотор стартера'],
+repair:'Заменить неисправный стартер',
+tests:{
+battery:'Аккумулятор заряжен.',
+terminals:'Клеммы чистые, соединения надёжные.',
+starter:'При проверке стартер не вращается. Обнаружена неисправность узла.',
+relay:'Управляющий сигнал доходит до стартера.',
+charging:'Система зарядки исправна.',
+fuel:'Топливная система исправна.',
+ignition:'Система зажигания исправна.',
+fuses:'Предохранители проверяемых цепей исправны.'
+}
+},
+{
+id:'alternator',
+name:'Неисправность генератора',
+keywords:['генератор','система зарядки','зарядка аккумулятора'],
+repair:'Провести ремонт или замену неисправного генератора',
+tests:{
+battery:'Аккумулятор разряжен после предыдущих поездок.',
+terminals:'Клеммы чистые, соединения надёжные.',
+starter:'Стартер исправен.',
+relay:'Цепь управления стартером работает штатно.',
+charging:'Генератор не обеспечивает нормальную зарядку аккумулятора.',
+fuel:'Топливная система исправна.',
+ignition:'Система зажигания исправна.',
+fuses:'Цепь зарядки требует отдельной проверки.'
+}
+},
+{
+id:'fuel',
+name:'Неисправность топливного насоса',
+keywords:['топливный насос','насос','подача топлива','топлив'],
+repair:'Заменить неисправный топливный насос',
+tests:{
+battery:'Аккумулятор заряжен.',
+terminals:'Клеммы и соединения исправны.',
+starter:'Стартер вращает двигатель штатно.',
+relay:'Цепь управления запуском работает.',
+charging:'Система зарядки исправна.',
+fuel:'Учебная проверка показывает отсутствие необходимой подачи топлива.',
+ignition:'Система зажигания проходит условную проверку.',
+fuses:'Предохранители цепи управления исправны.'
+}
+},
+{
+id:'ignition',
+name:'Неисправность катушки зажигания',
+keywords:['катушка','зажигание','искра'],
+repair:'Заменить неисправную катушку зажигания',
+tests:{
+battery:'Аккумулятор заряжен.',
+terminals:'Клеммы исправны.',
+starter:'Стартер вращает двигатель штатно.',
+relay:'Цепь управления запуском исправна.',
+charging:'Система зарядки исправна.',
+fuel:'Подача топлива присутствует.',
+ignition:'Обнаружено отсутствие нормального искрообразования. Учебная причина — катушка зажигания.',
+fuses:'Предохранители основных цепей исправны.'
+}
+},
+{
+id:'fuse',
+name:'Перегоревший предохранитель цепи управления',
+keywords:['предохранитель','предохранители','плавкая вставка'],
+repair:'Заменить перегоревший предохранитель на соответствующий штатный номинал',
+tests:{
+battery:'Аккумулятор заряжен.',
+terminals:'Клеммы исправны.',
+starter:'Стартер исправен.',
+relay:'Цепь управления не получает питание.',
+charging:'Система зарядки исправна.',
+fuel:'Топливная система исправна.',
+ignition:'Система зажигания исправна.',
+fuses:'Обнаружен перегоревший предохранитель цепи управления.'
+}
+}
+,{
+id:'canBus',
+name:'Неисправность шины данных CAN',
+keywords:['can','шина данных','шина','связь электронных блоков','сеть передачи данных'],
+repair:'В учебном сценарии восстановить связь между электронными блоками после подтверждения неисправности шины данных',
+tests:{
+obd:'Сканер учебной модели показывает потерю связи с несколькими электронными блоками. Результат указывает на возможную неисправность сети CAN.',
+fuses:'Питание проверяемых электронных систем присутствует.',
+battery:'Напряжение аккумулятора в учебном диапазоне.',
+throttle:'Отдельный сигнал дроссельного узла доступен, но обмен данными с другими блоками нестабилен.'
+}
+},
+{
+id:'gearbox',
+name:'Неисправность электронного управления коробкой передач',
+keywords:['коробк','трансмисс','переключен','акпп','мкпп'],
+repair:'В учебном сценарии выполнить диагностику и восстановление системы управления трансмиссией',
+tests:{
+obd:'В памяти блока управления трансмиссией сохранена ошибка. Учебные данные указывают на неисправность управления коробкой передач.',
+throttle:'Сигнал нагрузки двигателя доступен.',
+battery:'Питание автомобиля в нормальном учебном диапазоне.',
+fuses:'Проверяемые предохранители системы управления исправны.'
+}
+},
+{
+id:'crankSensor',
+name:'Неисправность датчика положения коленвала',
+keywords:['коленвал','коленчат','датчик положения коленвала','датчик коленвала'],
+repair:'В учебном сценарии заменить неисправный датчик положения коленвала после подтверждения диагноза',
+tests:{
+crankSensor:'Сигнал датчика положения коленвала отсутствует или нестабилен. Это может нарушать синхронизацию работы двигателя.',
+obd:'Сохранён код ошибки, связанный с сигналом датчика коленвала.',
+battery:'Аккумулятор заряжен.',
+starter:'Стартер вращает двигатель штатно.'
+}
+},
+{
+id:'camSensor',
+name:'Неисправность датчика положения распредвала',
+keywords:['распредвал','датчик распредвала','датчик положения распредвала'],
+repair:'В учебном сценарии заменить неисправный датчик положения распредвала после подтверждения диагноза',
+tests:{
+camSensor:'Сигнал датчика положения распредвала выходит за допустимый учебный диапазон.',
+obd:'Сохранён код ошибки, связанный с датчиком положения распредвала.',
+crankSensor:'Сигнал датчика коленвала присутствует.',
+ignition:'Система зажигания получает нестабильные данные синхронизации.'
+}
+},
+{
+id:'thermostat',
+name:'Неисправность термостата системы охлаждения',
+keywords:['термостат','охлажден','температур','перегрев'],
+repair:'В учебном сценарии заменить неисправный термостат и проверить работу системы охлаждения',
+tests:{
+coolant:'Температура двигателя изменяется нехарактерно для нормального прогрева. Учебные данные указывают на термостат.',
+coolantSensor:'Датчик температуры передаёт правдоподобные показания.',
+obd:'Сохранено предупреждение о некорректном температурном режиме.',
+exhaust:'Проверка системы выпуска не выявила признаков этой неисправности.'
+}
+},
+{
+id:'coolingFan',
+name:'Неисправность вентилятора охлаждения',
+keywords:['вентилятор','охлажден','перегрев'],
+repair:'В учебном сценарии восстановить работу вентилятора охлаждения и выполнить контрольную проверку',
+tests:{
+coolant:'Температура в учебной модели повышается выше обычного диапазона.',
+fuses:'В учебной проверке цепи питания вентилятора обнаружено отклонение.',
+coolantSensor:'Датчик температуры передаёт сигнал о повышенной температуре.',
+obd:'Блок управления сохранил предупреждение о работе вентилятора.'
+}
+},
+{
+id:'absSensor',
+name:'Неисправность датчика скорости колеса ABS',
+keywords:['abs','датчик скорости колеса','датчик abs','скорости колеса'],
+repair:'В учебном сценарии заменить неисправный датчик скорости колеса после подтверждения диагноза',
+tests:{
+obd:'Система ABS сохранила ошибку сигнала одного из датчиков скорости колёс.',
+fuses:'Питание проверяемой электронной системы присутствует.',
+crankSensor:'Сигнал датчика коленвала не связан с найденной ошибкой ABS.',
+battery:'Напряжение питания в нормальном учебном диапазоне.'
+}
+},
+{
+id:'clutch',
+name:'Неисправность сцепления',
+keywords:['сцеплен','пробуксов','педаль сцепления'],
+repair:'В учебном сценарии провести проверку системы сцепления и выбрать соответствующее восстановление узла',
+tests:{
+obd:'В этой учебной модели электронная диагностика не выявляет ошибок двигателя. Симптом указывает на механическую систему трансмиссии.',
+throttle:'Сигнал управления двигателем доступен.',
+battery:'Электропитание в нормальном учебном диапазоне.',
+exhaust:'Проверка системы выпуска не связана с жалобой.'
+}
+}
+];
+
+const names = {
+battery:'Аккумулятор',
+terminals:'Клеммы',
+starter:'Стартер',
+relay:'Цепь управления',
+charging:'Система зарядки',
+fuel:'Топливная система',
+ignition:'Система зажигания',
+fuses:'Предохранители',
+coolant:'Система охлаждения',
+oil:'Моторное масло',
+airFilter:'Воздушный фильтр',
+intake:'Впускная система',
+maf:'Датчик расхода воздуха',
+throttle:'Дроссельный узел',
+coolantSensor:'Датчик температуры',
+oxygen:'Кислородный датчик',
+crankSensor:'Датчик коленвала',
+camSensor:'Датчик распредвала',
+exhaust:'Система выпуска',
+obd:'Коды ошибок ЭБУ'
+};
+
+let current;
+let difficulty = 20;
+let activeTestKeys = [];
+let done = new Set();
+let diagnosed = false;
+let repaired = false;
+let completed = false;
+let hints = {diagnostic:false,repair:false,verify:false};
+let stats = {xp:0,money:0,jobs:0};
+let used = [];
+let carUsed = [];
+let currentCar = null;
+let workshopItems = [];
+const upgrades = [
+    {id:'bench',icon:'🧰',name:'Прочный верстак',price:10000,desc:'Обустраивает удобное рабочее место. +1 уровень мастерской.'},
+    {id:'lights',icon:'💡',name:'Профессиональное освещение',price:15000,desc:'Помогает лучше рассматривать детали в учебных заданиях. +1 уровень.'},
+    {id:'cabinet',icon:'🗄️',name:'Шкаф для инструментов',price:25000,desc:'Добавляет место для хранения оборудования. +1 уровень.'},
+    {id:'lift',icon:'🚗',name:'Автомобильный подъёмник',price:60000,desc:'Открывает следующий этап развития мастерской. +1 уровень.'},
+    {id:'scanner',icon:'💻',name:'Профессиональный диагностический сканер',price:90000,desc:'Современное оборудование для учебной диагностики. +1 уровень.'},
+    {id:'pro',icon:'🏆',name:'Комплект профессионального оборудования',price:150000,desc:'Полное оснащение учебной мастерской. +1 уровень.'}
+];
+
+const tutorialSteps = [
+    {title:'Добро пожаловать в AutoStep!',text:'Ты — начинающий специалист учебной автомастерской. Твоя задача — разобраться с жалобой клиента, проверить системы автомобиля и определить вероятную неисправность.',tip:'Все ситуации в приложении виртуальные. Это тренажёр для обучения, а не инструкция по ремонту реального автомобиля.'},
+    {title:'1. Прочитай заказ клиента',text:'В блоке «Заказ клиента» указаны марка и модель автомобиля, год выпуска и жалоба. Внимательно прочитай жалобу — она подсказывает, с чего начать диагностику.',tip:'Не пытайся сразу угадать ответ. Сначала собери результаты проверок.'},
+    {title:'2. Выбери сложность',text:'Лёгкий уровень предлагает 5 диагностических проверок, средний — 8, сложный — все 20. При смене сложности автоматически начинается новый заказ.',tip:'Для первого знакомства выбери «Лёгкий». Проверки выбираются случайно, но важная для неисправности проверка всегда включена.'},
+    {title:'3. Проводи диагностику',text:'Нажимай на кнопки проверок. Результат появится в блоке «Результат проверки» и сохранится в журнале справа. Каждую проверку можно выполнить один раз за заказ.',tip:'Выполни минимум две проверки. Сравни, какие системы исправны, а где обнаружено отклонение. Кнопка подсказки поможет направить ход мыслей.'},
+    {title:'4. Введи свой диагноз',text:'Когда изучишь результаты, введи в поле «Твой диагноз» название предполагаемой неисправности и нажми «Проверить». Если ответ не принят, вернись к журналу и внимательнее сравни результаты.',tip:'Например, укажи конкретный узел: «неисправность стартера» или «разряженный аккумулятор».'},
+    {title:'5. Выбери решение и проверь результат',text:'После правильного диагноза появятся варианты ремонта. Выбери тот, который соответствует найденной причине. Затем нажми «Проверить результат ремонта», чтобы завершить заказ.',tip:'За завершённый заказ начисляется 100 XP и 5 000 ₸ игровой валюты.'},
+    {title:'6. Развивай мастерскую',text:'В разделе «Улучшение мастерской» можно покупать оборудование за заработанные деньги. Покупки сохраняются. Кнопка «Новый учебный заказ» запускает следующую задачу, а «Сбросить прогресс» удаляет игровой прогресс и покупки.',tip:'Готово! Начни с лёгкого уровня и переходи к более сложным заказам, когда освоишь порядок работы.'}
+];
+let tutorialIndex = 0;
+function renderTutorial() {
+    const step = tutorialSteps[tutorialIndex];
+    $('tutorialStepNumber').textContent = 'Шаг '+(tutorialIndex+1)+' из '+tutorialSteps.length;
+    $('tutorialTitle').textContent = step.title;
+    $('tutorialText').textContent = step.text;
+    $('tutorialTip').textContent = '💡 '+step.tip;
+    $('tutorialProgressBar').style.width = ((tutorialIndex+1)/tutorialSteps.length*100)+'%';
+    $('tutorialBack').disabled = tutorialIndex===0;
+    $('tutorialNext').textContent = tutorialIndex===tutorialSteps.length-1 ? 'Начать работу ✓' : 'Далее →';
+}
+function openTutorial() {
+    tutorialIndex = 0;
+    renderTutorial();
+    $('tutorialOverlay').classList.remove('hidden');
+}
+function closeTutorial() {
+    $('tutorialOverlay').classList.add('hidden');
+    storage.setItem('autostep-tutorial-seen','1');
+}
+function save() {
+    storage.setItem('autostep-progress',JSON.stringify(stats));
+    storage.setItem('autostep-workshop',JSON.stringify(workshopItems));
+}
+function loadWorkshop() {
+    try {
+        const saved = JSON.parse(storage.getItem('autostep-workshop') || '[]');
+        workshopItems = Array.isArray(saved) ? saved.filter(id=>upgrades.some(item=>item.id===id)) : [];
+    } catch(e) { workshopItems = []; }
+    renderWorkshop();
+}
+function renderWorkshop() {
+    const shop = $('upgradeShop');
+    if(!shop) return;
+    shop.innerHTML = '';
+    upgrades.forEach(item=>{
+        const owned = workshopItems.includes(item.id);
+        const card = document.createElement('div');
+        card.className = 'upgrade' + (owned ? ' owned' : '');
+        const title = document.createElement('strong');
+        title.textContent = item.icon+' '+item.name;
+        const desc = document.createElement('p');
+        desc.textContent = item.desc;
+        const price = document.createElement('div');
+        price.className = 'price';
+        price.textContent = owned ? 'Уже приобретено' : item.price.toLocaleString('ru-RU')+' ₸';
+        const button = document.createElement('button');
+        button.textContent = owned ? '✓ Куплено' : 'Купить';
+        button.disabled = owned || stats.money < item.price;
+        if(!owned) button.className = 'primary';
+        button.addEventListener('click',()=>buyUpgrade(item.id));
+        card.append(title,desc,price,button);
+        shop.append(card);
+    });
+    $('workshopLevel').textContent = 1 + workshopItems.length;
+    $('upgradeCount').textContent = workshopItems.length+' / '+upgrades.length;
+}
+function buyUpgrade(id) {
+    const item = upgrades.find(upgrade=>upgrade.id===id);
+    if(!item || workshopItems.includes(id)) return;
+    if(stats.money < item.price) {
+        $('shopFeedback').textContent = 'Недостаточно денег. Выполни ещё несколько заказов.';
+        $('shopFeedback').className = 'feedback bad';
+        return;
+    }
+    stats.money -= item.price;
+    workshopItems.push(id);
+    save();
+    updateStats();
+    renderWorkshop();
+    $('shopFeedback').textContent = 'Покупка успешна! '+item.name+' добавлен в твою мастерскую.';
+    $('shopFeedback').className = 'feedback good';
+}
+function load() {
+    try {
+        stats = {...stats,...JSON.parse(storage.getItem('autostep-progress') || '{}')};
+    } catch(e) {}
+    updateStats();
+}
+function updateStats() {
+    $('xp').textContent = stats.xp;
+    $('money').textContent = stats.money;
+    $('jobs').textContent = stats.jobs;
+}
+function shuffle(list) {
+    let a = [...list];
+    for(let i=a.length-1;i>0;i--) {
+        let j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+}
+
+const expertExamBank = [
+{id:'e1',prompt:'При запуске напряжение аккумулятора стабильно, но на стартере значительно ниже. Управляющий сигнал есть, стартер исправен на стенде. Какой вывод наиболее обоснован?',options:['Искать повышенное сопротивление в силовой цепи или соединениях','Заменить датчик коленвала','Заменить топливный насос','Заменить генератор без дополнительных проверок'],correct:0},
+{id:'e2',prompt:'На прогретом двигателе топливные коррекции сильно положительные на холостом ходу, но приближаются к норме при повышении оборотов. Какое направление проверки логичнее?',options:['Искать неучтённый подсос воздуха во впуске','Сразу заменить катализатор','Заменить аккумулятор','Проверить только давление в шинах'],correct:0},
+{id:'e3',prompt:'Счётчик пропусков воспламенения растёт преимущественно под нагрузкой. На холостом ходу двигатель работает ровно, коррекции близки к норме. Какой подход наиболее обоснован?',options:['Сопоставить данные по цилиндрам и оценить систему зажигания в условиях проявления дефекта','Заменить все форсунки без проверок','Заменить датчик наружной температуры','Считать неисправность коробки доказанной'],correct:0},
+{id:'e4',prompt:'Передний кислородный датчик указывает на бедную смесь, коррекции положительные, а измеренное давление топлива ниже заданного. Какой вывод лучше согласуется с данными?',options:['Недостаточная подача топлива возможна; нужно подтвердить источник отклонения','Кислородный датчик точно неисправен, остальные данные не важны','Неисправен исключительно термостат','Причина обязательно в ABS'],correct:0},
+{id:'e5',prompt:'Несколько блоков одновременно зарегистрировали потерю связи после перебоев питания. Как трактовать ситуацию?',options:['Проверить общие причины: питание, массу и коммуникационную сеть','Считать все блоки неисправными одновременно','Заменить все датчики из сообщений','Игнорировать временную связь ошибок'],correct:0},
+{id:'e6',prompt:'В одном цилиндре компрессия ниже остальных; повторная проверка подтверждает отклонение. Данные зажигания и форсунки не показывают явных нарушений. Какой вывод корректен?',options:['Исследовать механическую герметичность цилиндра дополнительными тестами','Доказана неисправность ДМРВ','Заменить генератор','Достаточно стереть код ошибки'],correct:0},
+{id:'e7',prompt:'Холодный двигатель запускается нормально, после прогрева периодически глохнет. В момент отказа пропадает сигнал частоты вращения, после остывания работа восстанавливается. Что приоритетно?',options:['Проверить достоверность сигнала датчика коленвала и его цепи с учётом температуры','Заменить термостат без проверки','Проверить только давление в шинах','Считать неисправность сцепления основной'],correct:0},
+{id:'e8',prompt:'После прогрева графики переднего и заднего кислородных датчиков становятся очень похожими. Какой вывод наиболее корректен?',options:['Возможна сниженная эффективность нейтрализатора; нужно подтвердить условия теста и исключить сопутствующие причины','Катализатор гарантированно исправен','Неисправен датчик ABS','Нужно заменить аккумулятор'],correct:0},
+{id:'e9',prompt:'Уровень охлаждающей жидкости нормальный. Температура растёт преимущественно на малой скорости и снижается при хорошем встречном обдуве. Что оценить в первую очередь?',options:['Работу вентилятора, его управления и воздушный поток через радиатор','Систему зарядки аккумулятора','Датчик распредвала без анализа данных','Механизм сцепления'],correct:0},
+{id:'e10',prompt:'В памяти ЭБУ несколько кодов. Код низкого напряжения записан раньше остальных; другие ошибки разных датчиков появились позже. Какой подход профессиональнее?',options:['Учесть хронологию, проверить общие питание и массу, затем повторно оценить оставшиеся коды','Заменить все датчики по списку','Стереть ошибки и считать авто исправным','Сразу заменить блок управления'],correct:0}
+];
+
+let examQuestions = [];
+let examIndex = 0;
+let examScore = 0;
+let examAnswered = false;
+let examLevel = 1;
+const EXAM_SECONDS_PER_QUESTION = 60;
+let examTimeLeft = EXAM_SECONDS_PER_QUESTION;
+let examTimerInterval = null;
+
+function formatExamTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    return String(minutes).padStart(2,'0')+':'+String(remainder).padStart(2,'0');
+}
+function updateExamTimer() {
+    const timer = $('examTimer');
+    if(!timer) return;
+    timer.textContent = '⏱ На ответ: '+formatExamTime(examTimeLeft);
+    timer.classList.toggle('warning',examTimeLeft<=10);
+}
+function startExamTimer() {
+    stopExamTimer();
+    examTimeLeft = EXAM_SECONDS_PER_QUESTION;
+    updateExamTimer();
+    examTimerInterval = setInterval(()=>{
+        examTimeLeft--;
+        updateExamTimer();
+        if(examTimeLeft<=0) {
+            stopExamTimer();
+            const q = examQuestions[examIndex];
+            const correctId = examLevel===3 ? q.options[q.correct] : q.id;
+            answerExam('__time_expired__',correctId,null,true);
+        }
+    },1000);
+}
+function stopExamTimer() {
+    if(examTimerInterval!==null) {
+        clearInterval(examTimerInterval);
+        examTimerInterval = null;
+    }
+}
+
+function startExam(level=1) {
+    examLevel = level;
+    examQuestions = level===3 ? shuffle(expertExamBank).slice(0,10) : shuffle(cases).slice(0,10);
+    examIndex = 0;
+    examScore = 0;
+    examAnswered = false;
+    $('examResult').classList.add('hidden');
+    $('examPanel').classList.remove('hidden');
+    stopExamTimer();
+    renderExamQuestion();
+}
+function renderExamQuestion() {
+    const q = examQuestions[examIndex];
+    examAnswered = false;
+    $('examProgress').textContent = 'Уровень '+examLevel+' · Вопрос '+(examIndex+1)+' из '+examQuestions.length+' · Правильных ответов: '+examScore;
+    $('examQuestion').textContent = examLevel===1
+        ? 'Какая неисправность наиболее вероятно объясняет ситуацию?'
+        : examLevel===2
+            ? 'Проанализируй результаты диагностики и выбери наиболее вероятную неисправность.'
+            : 'Экспертный разбор: выбери наиболее обоснованный профессиональный вывод.';
+    let prompt = '';
+    if(examLevel===3) {
+        prompt = q.prompt;
+    } else {
+        prompt = 'Жалоба клиента: '+complaints[q.id];
+        if(examLevel===2) {
+            const findings = Object.entries(q.tests || {});
+            const selectedFindings = shuffle(findings).slice(0,Math.min(findings.length,4));
+            prompt += '\n\nРезультаты проверок:\n' + selectedFindings.map(([key,value])=>'• '+(names[key] || key)+': '+value).join('\n');
+            if(!selectedFindings.length) prompt += '\nДополнительные диагностические данные отсутствуют. Ориентируйся на жалобу.';
+        }
+    }
+    $('examComplaint').textContent = prompt;
+    $('examFeedback').textContent = '';
+    $('examFeedback').className = 'feedback';
+    $('examNext').classList.add('hidden');
+    $('examNext').textContent = examIndex===examQuestions.length-1 ? 'Завершить экзамен' : 'Следующий вопрос →';
+    const area = $('examOptions');
+    area.innerHTML = '';
+    if(examLevel===3) {
+        const shuffledOptions = shuffle(q.options.map((label,index)=>({
+            label,
+            isCorrect: index===q.correct
+        })));
+        shuffledOptions.forEach(option=>{
+            const button = document.createElement('button');
+            button.className = 'exam-option';
+            button.textContent = option.label;
+            button.addEventListener('click',()=>answerExam(
+                option.label,
+                q.options[q.correct],
+                button
+            ));
+            area.append(button);
+        });
+    } else {
+        const distractors = shuffle(cases.filter(item=>item.id!==q.id)).slice(0,3);
+        const options = shuffle([q,...distractors]);
+        options.forEach(option=>{
+            const button = document.createElement('button');
+            button.className = 'exam-option';
+            button.textContent = option.name;
+            button.addEventListener('click',()=>answerExam(option.id,q.id,button));
+            area.append(button);
+        });
+    }
+    startExamTimer();
+}
+function answerExam(selectedId,correctId,chosenButton,timedOut=false) {
+    if(examAnswered) return;
+    stopExamTimer();
+    examAnswered = true;
+    const correct = selectedId===correctId;
+    if(correct) examScore++;
+    document.querySelectorAll('#examOptions button').forEach(button=>{
+        button.disabled = true;
+        const option = examQuestions[examIndex];
+        if(examLevel===3 ? button.textContent===option.options[option.correct] : button.textContent===option.name) button.classList.add('correct');
+    });
+    if(!correct && chosenButton) chosenButton.classList.add('wrong');
+    $('examFeedback').textContent = timedOut
+        ? 'Время вышло! Ответ не засчитан. Правильный ответ: '+(examLevel===3 ? examQuestions[examIndex].options[examQuestions[examIndex].correct] : examQuestions[examIndex].name)+'.'
+        : correct
+            ? 'Верно! Хорошо определена вероятная причина.'
+            : 'Не совсем. Правильный ответ: '+(examLevel===3 ? examQuestions[examIndex].options[examQuestions[examIndex].correct] : examQuestions[examIndex].name)+'.';
+    $('examFeedback').className = 'feedback '+(correct?'good':'bad');
+    $('examNext').classList.remove('hidden');
+}
+function nextExamQuestion() {
+    if(!examAnswered) return;
+    if(examIndex<examQuestions.length-1) {
+        examIndex++;
+        renderExamQuestion();
+    } else {
+        finishExam();
+    }
+}
+function finishExam(timeExpired=false) {
+    stopExamTimer();
+    $('examPanel').classList.add('hidden');
+    $('examResult').classList.remove('hidden');
+    const passed = examScore>=7;
+    const earnedXP = examScore*50+(passed?100:0);
+    const earnedMoney = examScore*1000+(passed?5000:0);
+    stats.xp += earnedXP;
+    stats.money += earnedMoney;
+    save();
+    updateStats();
+    $('examResult').innerHTML = '';
+    const heading = document.createElement('h4');
+    heading.textContent = passed ? '🏆 Уровень '+examLevel+' сдан!' : 'Уровень '+examLevel+' завершён';
+    const detail = document.createElement('p');
+    detail.textContent = (timeExpired?'Время вышло! Экзамен автоматически завершён. ':'')+'Результат: '+examScore+' из 10. '+(passed?'Ты набрал проходной балл.':'Для сдачи нужно ответить правильно минимум на 7 вопросов.')+' Награда: +'+earnedXP+' XP и +'+earnedMoney.toLocaleString('ru-RU')+' ₸.';
+    $('examResult').append(heading,detail);
+}
+
+function start() {
+    hints = {diagnostic:false,repair:false,verify:false};
+    $('diagnosticHintText').textContent = '';
+    $('repairHintText').textContent = '';
+    $('verifyHintText').textContent = '';
+    $('diagnosticHint').disabled = false;
+    $('repairHint').disabled = false;
+    $('verifyHint').disabled = false;
+
+    if(!used.length) used = shuffle(cases.map(c=>c.id));
+    let nextId = used.shift();
+    current = cases.find(c=>c.id===nextId);
+
+    if(!carUsed.length) carUsed = shuffle(cars.map((c,i)=>i));
+    let carIndex = carUsed.shift();
+    currentCar = cars[carIndex];
+
+    $('carName').textContent = currentCar.make+' '+currentCar.model;
+    $('carMeta').textContent = currentCar.year+' · '+currentCar.engine+' · Учебный заказ';
+    $('complaintText').textContent = complaints[current.id];
+
+    const historyOptions = customerHistories[current.id] || [];
+    const history = historyOptions.length ? shuffle([...historyOptions])[0] : {
+        mileage:'—',service:'Нет данных',repairs:'История не предоставлена.',
+        maintenance:'Клиент не помнит.',onset:'Со слов клиента, недавно.',
+        notes:'Уточни подробности перед выводом.'
+    };
+    $('customerName').textContent = 'Клиент: '+shuffle([...customerNames])[0];
+    $('historyMileage').textContent = history.mileage;
+    $('historyService').textContent = history.service;
+    $('historyRepairs').textContent = history.repairs;
+    $('historyMaintenance').textContent = history.maintenance;
+    $('historyOnset').textContent = history.onset;
+    $('historyNotes').textContent = history.notes;
+
+    done = new Set();
+    diagnosed = false;
+    repaired = false;
+    completed = false;
+
+    const allTestKeys = [...document.querySelectorAll('[data-test]')].map(b=>b.dataset.test);
+    const primaryTestMap = {
+        alternator:'charging', fuse:'fuses',
+        canBus:'obd', gearbox:'obd',
+        crankSensor:'crankSensor', camSensor:'camSensor',
+        thermostat:'coolant', coolingFan:'coolant',
+        absSensor:'obd', clutch:'obd'
+    };
+    const primaryTest = primaryTestMap[current.id] || current.id;
+    const otherTests = shuffle(allTestKeys.filter(key=>key!==primaryTest));
+    activeTestKeys = [primaryTest, ...otherTests.slice(0, Math.max(0, difficulty-1))];
+    const activeSet = new Set(activeTestKeys);
+
+    document.querySelectorAll('[data-test]').forEach(b=>{
+        const active = activeSet.has(b.dataset.test);
+        b.hidden = !active;
+        b.disabled = !active;
+        b.classList.remove('done');
+    });
+
+    $('count').textContent = '0 / '+activeTestKeys.length;
+    $('log').innerHTML = '<div class="empty">Пока нет результатов. Выбери проверку слева.</div>';
+    $('latest').classList.add('hidden');
+    $('diagnosis').value = '';
+    $('diagFeedback').textContent = '';
+    $('diagFeedback').className = 'feedback';
+    $('repairArea').classList.add('hidden');
+    $('finishArea').classList.add('hidden');
+    $('repairFeedback').textContent = '';
+    $('finishFeedback').textContent = '';
+    $('diagnose').disabled = false;
+    $('verify').disabled = false;
+}
+
+function showHint(stage) {
+    if(hints[stage]) return;
+    hints[stage] = true;
+
+    const messages = {
+        diagnostic:{
+            battery:'Сравни состояние заряда с тем, что известно о работе автомобиля.',
+            terminals:'Обрати внимание на качество электрических соединений.',
+            relay:'Сопоставь результаты проверки управляющей цепи и стартера.',
+            default:'Сравни результаты разных проверок. Ищи несоответствие, которое объясняет жалобу.'
+        },
+        repair:'Выбирай действие, которое устраняет именно подтверждённую причину.',
+        verify:'После ремонта важно убедиться, что исходная жалоба устранена.'
+    };
+
+    let msg = stage==='diagnostic'
+        ? (messages.diagnostic[current.id] || messages.diagnostic.default)
+        : messages[stage];
+
+    $(stage+'HintText').textContent = msg;
+    $(stage+'Hint').disabled = true;
+}
+
+function test(key,btn) {
+    if(done.has(key) || diagnosed || !activeTestKeys.includes(key)) return;
+    done.add(key);
+    btn.disabled = true;
+    btn.classList.add('done');
+    $('count').textContent = done.size+' / '+activeTestKeys.length;
+
+    let result = current.tests[key] ||
+        'В учебной проверке эта система не показывает признаков неисправности.';
+
+    $('latest').classList.remove('hidden');
+    $('latest').querySelector('h4').textContent = 'Проверка: '+names[key];
+    $('latest').querySelector('p').textContent = result;
+
+    if($('log').querySelector('.empty')) $('log').innerHTML = '';
+    let item = document.createElement('div');
+    item.className = 'logitem';
+    let strong = document.createElement('b');
+    strong.textContent = names[key]+': ';
+    item.append(strong,document.createTextNode(result));
+    $('log').append(item);
+}
+
+function diagnose() {
+    if(done.size<2) {
+        $('diagFeedback').textContent = 'Сначала проведи хотя бы две проверки и изучи результаты.';
+        $('diagFeedback').className = 'feedback bad';
+        return;
+    }
+
+    let answer = $('diagnosis').value.toLowerCase().trim();
+    if(!answer) {
+        $('diagFeedback').textContent = 'Напиши свою версию неисправности.';
+        return;
+    }
+
+    if(!current.keywords.some(w=>answer.includes(w))) {
+        $('diagFeedback').textContent = 'Диагноз пока не подтверждён. Проверь другие системы и сопоставь результаты.';
+        $('diagFeedback').className = 'feedback bad';
+        return;
+    }
+
+    diagnosed = true;
+    $('diagnose').disabled = true;
+    $('diagFeedback').textContent = 'Верно! Ты нашёл причину: '+current.name+'. Теперь выбери подходящий ремонт.';
+    $('diagFeedback').className = 'feedback good';
+    $('repairArea').classList.remove('hidden');
+
+    let opts = [
+        current.repair,
+        'Заменить стартер',
+        'Заменить аккумулятор',
+        'Заменить реле стартера',
+        'Проверить и восстановить соединения'
+    ];
+
+    $('repairOptions').innerHTML = '';
+    [...new Set(opts)].forEach(label=>{
+        let b = document.createElement('button');
+        b.className = 'test';
+        b.textContent = label;
+        b.addEventListener('click',()=>repair(label));
+        $('repairOptions').append(b);
+    });
+}
+
+function repair(label) {
+    if(repaired) return;
+
+    if(label!==current.repair) {
+        $('repairFeedback').textContent = 'Этот ремонт не устраняет установленную причину. Вернись к результатам диагностики.';
+        $('repairFeedback').className = 'feedback bad';
+        return;
+    }
+
+    repaired = true;
+    document.querySelectorAll('#repairOptions button').forEach(b=>{b.disabled = true;});
+    $('repairFeedback').textContent = 'Правильное решение. Осталось выполнить контрольную проверку.';
+    $('repairFeedback').className = 'feedback good';
+    $('finishArea').classList.remove('hidden');
+}
+
+function verify() {
+    if(!repaired || completed) return;
+    completed = true;
+    $('verify').disabled = true;
+    stats.xp += 100;
+    stats.money += 5000;
+    stats.jobs++;
+    save();
+    updateStats();
+    $('finishFeedback').textContent = 'Успех! В учебной модели неисправность устранена. Награда: +100 XP и +5 000 ₸.';
+    $('finishFeedback').className = 'feedback good';
+}
+
+document.querySelectorAll('[data-test]').forEach(b=>{
+    b.addEventListener('click',()=>test(b.dataset.test,b));
+});
+$('startExam').addEventListener('click',()=>startExam(1));
+$('startExamHard').addEventListener('click',()=>startExam(2));
+$('startExamExpert').addEventListener('click',()=>startExam(3));
+$('examNext').addEventListener('click',nextExamQuestion);
+$('openTutorial').addEventListener('click',openTutorial);
+$('closeTutorial').addEventListener('click',closeTutorial);
+$('tutorialBack').addEventListener('click',()=>{
+    if(tutorialIndex>0) { tutorialIndex--; renderTutorial(); }
+});
+$('tutorialNext').addEventListener('click',()=>{
+    if(tutorialIndex<tutorialSteps.length-1) { tutorialIndex++; renderTutorial(); }
+    else closeTutorial();
+});
+$('tutorialOverlay').addEventListener('click',e=>{
+    if(e.target===$('tutorialOverlay')) closeTutorial();
+});
+$('difficulty').addEventListener('change',()=>{
+    difficulty = Number($('difficulty').value);
+    start();
+});
+$('diagnosticHint').addEventListener('click',()=>showHint('diagnostic'));
+$('repairHint').addEventListener('click',()=>showHint('repair'));
+$('verifyHint').addEventListener('click',()=>showHint('verify'));
+$('diagnose').addEventListener('click',diagnose);
+$('diagnosis').addEventListener('keydown',e=>{if(e.key==='Enter') diagnose();});
+$('verify').addEventListener('click',verify);
+$('newCase').addEventListener('click',start);
+$('reset').addEventListener('click',()=>{
+    if(confirm('Сбросить весь сохранённый прогресс?')) {
+        stats = {xp:0,money:0,jobs:0};
+        workshopItems = [];
+        storage.removeItem('autostep-workshop');
+        save();
+        updateStats();
+        renderWorkshop();
+        $('shopFeedback').textContent = 'Прогресс мастерской сброшен.';
+        used = [];
+        carUsed = [];
+        start();
+    }
+});
+
+load();
+loadWorkshop();
+start();
+try {
+    if (!storage.getItem('autostep-tutorial-seen')) {
+        openTutorial();
+    }
+} catch (e) {
+    openTutorial();
+}
+})();
+</script>
+</body>
+</html>
