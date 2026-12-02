@@ -65,6 +65,16 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 .vehicle strong { display:block; font-size:17px; }
 .muted { color:var(--m); }
 .complaint { border-left:3px solid var(--a); padding:10px 14px; background:#f3b64212; border-radius:0 10px 10px 0; margin:14px 0; }
+.history-card { margin:14px 0 18px; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--p2); }
+.history-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px; font-weight:800; }
+.history-tag { color:var(--a); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+.history-customer { color:var(--t); font-size:13px; font-weight:700; margin-bottom:10px; }
+.history-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.history-grid div { padding:9px; border-radius:8px; background:#ffffff08; min-width:0; }
+.history-grid small { display:block; color:var(--m); font-size:11px; margin-bottom:4px; }
+.history-grid b { font-size:13px; }
+.history-row { margin-top:7px; color:var(--m); font-size:12px; line-height:1.45; }
+.history-row b { color:var(--t); }
 .section-title { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:20px 0 10px; }
 .section-title h3 { margin:0; }
 .difficulty-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:16px 0 8px; padding:13px; background:var(--p2); border:1px solid var(--line); border-radius:12px; }
@@ -200,6 +210,18 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
     <div class="complaint">
         <b>Жалоба клиента:</b><br>
         <span id="complaintText">Автомобиль не заводится.</span>
+    </div>
+    <div class="history-card">
+        <div class="history-heading"><span>🗂️ История автомобиля</span><span class="history-tag">Со слов клиента</span></div>
+        <div class="history-customer" id="customerName">Клиент: —</div>
+        <div class="history-grid">
+            <div><small>Пробег</small><b id="historyMileage">—</b></div>
+            <div><small>Последнее обслуживание</small><b id="historyService">—</b></div>
+        </div>
+        <div class="history-row"><b>Что ремонтировали:</b> <span id="historyRepairs">—</span></div>
+        <div class="history-row"><b>Обслуживание:</b> <span id="historyMaintenance">—</span></div>
+        <div class="history-row"><b>Когда появилась проблема:</b> <span id="historyOnset">—</span></div>
+        <div class="history-row"><b>Дополнительные сведения:</b> <span id="historyNotes">—</span></div>
     </div>
     <p class="muted">
         Определи, почему автомобиль не работает.
@@ -368,6 +390,46 @@ thermostat:'Двигатель прогревается слишком долг�
 coolingFan:'При работе двигателя система охлаждения показывает повышенную температуру.',
 absSensor:'На панели горит предупреждение ABS, система фиксирует некорректный сигнал скорости колеса.',
 clutch:'Переключение передач сопровождается пробуксовкой в учебном сценарии.'
+};
+
+
+// История обслуживания привязана к типу неисправности. Варианты чередуются между заказами.
+const customerNames = ['Александр','Данияр','Илья','Марат','Сергей','Тимур','Андрей','Никита','Руслан','Ерлан','Максим','Артём'];
+const customerHistories = {
+battery:[
+{mileage:'168 400 км',service:'4 месяца назад',repairs:'Свечи зажигания и моторное масло.',maintenance:'Плановое ТО проводилось нерегулярно.',onset:'Последние две недели двигатель всё труднее запускать по утрам.',notes:'Автомобиль несколько дней стоял без поездок.'},
+{mileage:'92 700 км',service:'2 месяца назад',repairs:'Масло и воздушный фильтр.',maintenance:'Аккумулятор установлен около четырёх лет назад.',onset:'Проблема появилась после холодной ночи.',notes:'Клиент замечает, что стартер крутит медленнее обычного.'}],
+terminals:[
+{mileage:'143 200 км',service:'3 недели назад',repairs:'Меняли аккумулятор.',maintenance:'После замены клеммы повторно не проверяли.',onset:'Симптомы начались сразу после установки аккумулятора.',notes:'Иногда приборная панель мигает при запуске.'},
+{mileage:'201 000 км',service:'8 месяцев назад',repairs:'Ремонтировали проводку освещения.',maintenance:'Аккумулятор проверяли полгода назад.',onset:'Перебои усиливаются на неровной дороге.',notes:'Клиент уже пробовал запускать двигатель несколько раз.'}],
+relay:[
+{mileage:'119 600 км',service:'5 месяцев назад',repairs:'Меняли стартерное реле не приходилось.',maintenance:'Плановое обслуживание выполнено недавно.',onset:'Сначала запуск был нестабильным, теперь стартер иногда молчит.',notes:'Приборная панель включается как обычно.'}],
+starter:[
+{mileage:'187 300 км',service:'6 месяцев назад',repairs:'Аккумулятор и ремень генератора.',maintenance:'Состояние стартера давно не проверяли.',onset:'Слышны отдельные щелчки, но двигатель не проворачивается.',notes:'Клиент сообщает, что проблема постепенно усиливалась.'}],
+alternator:[
+{mileage:'156 800 км',service:'1 месяц назад',repairs:'Установили новый аккумулятор.',maintenance:'До замены аккумулятора систему зарядки отдельно не проверяли.',onset:'Новый аккумулятор тоже начал разряжаться через несколько поездок.',notes:'На панели иногда загорается индикатор аккумулятора.'}],
+fuel:[
+{mileage:'132 500 км',service:'2 месяца назад',repairs:'Заменили топливный фильтр.',maintenance:'Топливо обычно заправляют на разных АЗС.',onset:'Двигатель сначала запускался со второй попытки, затем перестал запускаться.',notes:'Стартер вращает двигатель привычно.'}],
+ignition:[
+{mileage:'174 100 км',service:'7 месяцев назад',repairs:'Свечи зажигания меняли около года назад.',maintenance:'Катушки отдельно не диагностировали.',onset:'Перебои усиливаются при ускорении.',notes:'На холостом ходу двигатель иногда работает неровно.'}],
+fuse:[
+{mileage:'98 300 км',service:'2 недели назад',repairs:'Устанавливали дополнительное электрооборудование.',maintenance:'Электрические цепи после установки не проверяли.',onset:'Часть оборудования перестала работать после недавних работ.',notes:'Клиент не знает, какие именно цепи подключались.'}],
+canBus:[
+{mileage:'210 500 км',service:'10 дней назад',repairs:'Снимали аккумулятор и устанавливали мультимедийную систему.',maintenance:'После работ электронные блоки полностью не проверяли.',onset:'Предупреждения появились на следующий день.',notes:'Одновременно возникают сообщения о разных системах.'}],
+gearbox:[
+{mileage:'189 000 км',service:'11 месяцев назад',repairs:'Масло в коробке передач меняли давно.',maintenance:'История обслуживания трансмиссии неполная.',onset:'Задержки переключения постепенно участились за последний месяц.',notes:'На холодную симптомы заметнее.'}],
+crankSensor:[
+{mileage:'146 700 км',service:'4 месяца назад',repairs:'Меняли ремень навесного оборудования.',maintenance:'Датчики двигателя ранее не меняли.',onset:'После прогрева двигатель иногда глохнет.',notes:'После небольшой паузы двигатель снова может запуститься.'}],
+camSensor:[
+{mileage:'121 900 км',service:'3 месяца назад',repairs:'Проводили работы с приводом ГРМ.',maintenance:'После ремонта повторную проверку сигналов датчиков не выполняли.',onset:'Нестабильная работа появилась после обслуживания.',notes:'Иногда запуск занимает больше времени.'}],
+thermostat:[
+{mileage:'163 400 км',service:'9 месяцев назад',repairs:'Меняли охлаждающую жидкость.',maintenance:'Систему охлаждения после этого проверяли только визуально.',onset:'Двигатель стал дольше прогреваться примерно неделю назад.',notes:'В салоне печка начинает греть позже обычного.'}],
+coolingFan:[
+{mileage:'177 600 км',service:'5 месяцев назад',repairs:'Ремонтировали радиатор кондиционера.',maintenance:'Работу вентилятора после ремонта отдельно не проверяли.',onset:'Температура растёт преимущественно в пробках.',notes:'На трассе температура обычно возвращается к норме.'}],
+absSensor:[
+{mileage:'134 200 км',service:'2 недели назад',repairs:'Меняли передние тормозные колодки.',maintenance:'Датчики скорости колёс после работ не проверяли.',onset:'Индикатор ABS загорелся после обслуживания тормозов.',notes:'Обычное торможение по ощущениям не изменилось.'}],
+clutch:[
+{mileage:'198 800 км',service:'1 год назад',repairs:'Сцепление ранее не меняли.',maintenance:'Автомобиль часто используется в городских пробках.',onset:'Пробуксовка стала заметна при ускорении в последние дни.',notes:'Педаль сцепления ощущается иначе, чем раньше.'}]
 };
 
 const cases = [
@@ -893,6 +955,20 @@ function start() {
     $('carName').textContent = currentCar.make+' '+currentCar.model;
     $('carMeta').textContent = currentCar.year+' · '+currentCar.engine+' · Учебный заказ';
     $('complaintText').textContent = complaints[current.id];
+
+    const historyOptions = customerHistories[current.id] || [];
+    const history = historyOptions.length ? shuffle([...historyOptions])[0] : {
+        mileage:'—',service:'Нет данных',repairs:'История не предоставлена.',
+        maintenance:'Клиент не помнит.',onset:'Со слов клиента, недавно.',
+        notes:'Уточни подробности перед выводом.'
+    };
+    $('customerName').textContent = 'Клиент: '+shuffle([...customerNames])[0];
+    $('historyMileage').textContent = history.mileage;
+    $('historyService').textContent = history.service;
+    $('historyRepairs').textContent = history.repairs;
+    $('historyMaintenance').textContent = history.maintenance;
+    $('historyOnset').textContent = history.onset;
+    $('historyNotes').textContent = history.notes;
 
     done = new Set();
     diagnosed = false;
