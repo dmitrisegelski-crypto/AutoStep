@@ -831,7 +831,8 @@ let examIndex = 0;
 let examScore = 0;
 let examAnswered = false;
 let examLevel = 1;
-let examTimeLeft = 10 * 60;
+const EXAM_SECONDS_PER_QUESTION = 60;
+let examTimeLeft = EXAM_SECONDS_PER_QUESTION;
 let examTimerInterval = null;
 
 function formatExamTime(seconds) {
@@ -842,20 +843,21 @@ function formatExamTime(seconds) {
 function updateExamTimer() {
     const timer = $('examTimer');
     if(!timer) return;
-    timer.textContent = '⏱ Осталось: '+formatExamTime(examTimeLeft);
-    timer.classList.toggle('warning',examTimeLeft<=60);
+    timer.textContent = '⏱ На ответ: '+formatExamTime(examTimeLeft);
+    timer.classList.toggle('warning',examTimeLeft<=10);
 }
 function startExamTimer() {
-    clearInterval(examTimerInterval);
-    examTimeLeft = 10 * 60;
+    stopExamTimer();
+    examTimeLeft = EXAM_SECONDS_PER_QUESTION;
     updateExamTimer();
     examTimerInterval = setInterval(()=>{
         examTimeLeft--;
         updateExamTimer();
         if(examTimeLeft<=0) {
-            clearInterval(examTimerInterval);
-            examTimerInterval = null;
-            finishExam(true);
+            stopExamTimer();
+            const q = examQuestions[examIndex];
+            const correctId = examLevel===3 ? q.options[q.correct] : q.id;
+            answerExam('__time_expired__',correctId,null,true);
         }
     },1000);
 }
@@ -874,7 +876,7 @@ function startExam(level=1) {
     examAnswered = false;
     $('examResult').classList.add('hidden');
     $('examPanel').classList.remove('hidden');
-    startExamTimer();
+    stopExamTimer();
     renderExamQuestion();
 }
 function renderExamQuestion() {
@@ -932,9 +934,11 @@ function renderExamQuestion() {
             area.append(button);
         });
     }
+    startExamTimer();
 }
-function answerExam(selectedId,correctId,chosenButton) {
+function answerExam(selectedId,correctId,chosenButton,timedOut=false) {
     if(examAnswered) return;
+    stopExamTimer();
     examAnswered = true;
     const correct = selectedId===correctId;
     if(correct) examScore++;
@@ -943,10 +947,12 @@ function answerExam(selectedId,correctId,chosenButton) {
         const option = examQuestions[examIndex];
         if(examLevel===3 ? button.textContent===option.options[option.correct] : button.textContent===option.name) button.classList.add('correct');
     });
-    if(!correct) chosenButton.classList.add('wrong');
-    $('examFeedback').textContent = correct
-        ? 'Верно! Хорошо определена вероятная причина.'
-        : 'Не совсем. Правильный ответ: '+(examLevel===3 ? examQuestions[examIndex].options[examQuestions[examIndex].correct] : examQuestions[examIndex].name)+'.';
+    if(!correct && chosenButton) chosenButton.classList.add('wrong');
+    $('examFeedback').textContent = timedOut
+        ? 'Время вышло! Ответ не засчитан. Правильный ответ: '+(examLevel===3 ? examQuestions[examIndex].options[examQuestions[examIndex].correct] : examQuestions[examIndex].name)+'.'
+        : correct
+            ? 'Верно! Хорошо определена вероятная причина.'
+            : 'Не совсем. Правильный ответ: '+(examLevel===3 ? examQuestions[examIndex].options[examQuestions[examIndex].correct] : examQuestions[examIndex].name)+'.';
     $('examFeedback').className = 'feedback '+(correct?'good':'bad');
     $('examNext').classList.remove('hidden');
 }
