@@ -360,6 +360,32 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 (()=>{
 const $ = id => document.getElementById(id);
 
+const storage = {
+    getItem(key) {
+        try {
+            return window.storage.getItem(key);
+        } catch (e) {
+            return null;
+        }
+    },
+
+    setItem(key, value) {
+        try {
+            window.storage.setItem(key, value);
+        } catch (e) {
+            console.warn('Сохранение недоступно:', e);
+        }
+    },
+
+    removeItem(key) {
+        try {
+            window.storage.removeItem(key);
+        } catch (e) {
+            console.warn('Удаление недоступно:', e);
+        }
+    }
+};
+
 const cars = [
 {make:'Volkswagen',model:'Golf',year:2012,engine:'Бензиновый двигатель'},
 {make:'Toyota',model:'Corolla',year:2015,engine:'Бензиновый двигатель'},
@@ -739,15 +765,15 @@ function openTutorial() {
 }
 function closeTutorial() {
     $('tutorialOverlay').classList.add('hidden');
-    localStorage.setItem('autostep-tutorial-seen','1');
+    storage.setItem('autostep-tutorial-seen','1');
 }
 function save() {
-    localStorage.setItem('autostep-progress',JSON.stringify(stats));
-    localStorage.setItem('autostep-workshop',JSON.stringify(workshopItems));
+    storage.setItem('autostep-progress',JSON.stringify(stats));
+    storage.setItem('autostep-workshop',JSON.stringify(workshopItems));
 }
 function loadWorkshop() {
     try {
-        const saved = JSON.parse(localStorage.getItem('autostep-workshop') || '[]');
+        const saved = JSON.parse(storage.getItem('autostep-workshop') || '[]');
         workshopItems = Array.isArray(saved) ? saved.filter(id=>upgrades.some(item=>item.id===id)) : [];
     } catch(e) { workshopItems = []; }
     renderWorkshop();
@@ -796,7 +822,7 @@ function buyUpgrade(id) {
 }
 function load() {
     try {
-        stats = {...stats,...JSON.parse(localStorage.getItem('autostep-progress') || '{}')};
+        stats = {...stats,...JSON.parse(storage.getItem('autostep-progress') || '{}')};
     } catch(e) {}
     updateStats();
 }
@@ -1211,7 +1237,7 @@ $('reset').addEventListener('click',()=>{
     if(confirm('Сбросить весь сохранённый прогресс?')) {
         stats = {xp:0,money:0,jobs:0};
         workshopItems = [];
-        localStorage.removeItem('autostep-workshop');
+        storage.removeItem('autostep-workshop');
         save();
         updateStats();
         renderWorkshop();
@@ -1226,7 +1252,7 @@ load();
 loadWorkshop();
 start();
 try {
-    if (!localStorage.getItem('autostep-tutorial-seen')) {
+    if (!storage.getItem('autostep-tutorial-seen')) {
         openTutorial();
     }
 } catch (e) {
