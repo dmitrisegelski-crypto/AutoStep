@@ -67,6 +67,9 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 .complaint { border-left:3px solid var(--a); padding:10px 14px; background:#f3b64212; border-radius:0 10px 10px 0; margin:14px 0; }
 .section-title { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:20px 0 10px; }
 .section-title h3 { margin:0; }
+.difficulty-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:16px 0 8px; padding:13px; background:var(--p2); border:1px solid var(--line); border-radius:12px; }
+.difficulty-row label { font-weight:700; }
+.difficulty-row select { min-height:42px; max-width:100%; padding:9px 12px; color:var(--t); background:#101b23; border:1px solid var(--line); border-radius:10px; }
 .tests { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .test { display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:5px; background:var(--p2); padding:14px; }
 .test small { color:var(--m); font-size:12px; }
@@ -160,6 +163,14 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
         Определи, почему автомобиль не работает.
         Сначала проверь доступные системы и сравни результаты.
     </p>
+    <div class="difficulty-row">
+        <label for="difficulty">🎚️ Сложность заказа</label>
+        <select id="difficulty">
+            <option value="5">Лёгкий — 5 проверок</option>
+            <option value="8">Средний — 8 проверок</option>
+            <option value="20" selected>Сложный — 20 проверок</option>
+        </select>
+    </div>
     <div class="section-title">
         <h3>🧰 Диагностические проверки</h3>
         <span class="pill" id="count">0 / 20</span>
@@ -437,6 +448,8 @@ obd:'Коды ошибок ЭБУ'
 };
 
 let current;
+let difficulty = 20;
+let activeTestKeys = [];
 let done = new Set();
 let diagnosed = false;
 let repaired = false;
@@ -555,12 +568,19 @@ function start() {
     repaired = false;
     completed = false;
 
+    const allTestKeys = [...document.querySelectorAll('[data-test]')].map(b=>b.dataset.test);
+    const primaryTest = current.id==='alternator' ? 'charging' : current.id==='fuse' ? 'fuses' : current.id;
+    const otherTests = shuffle(allTestKeys.filter(key=>key!==primaryTest));
+    activeTestKeys = [primaryTest, ...otherTests.slice(0, Math.max(0, difficulty-1))];
+    const activeSet = new Set(activeTestKeys);
     document.querySelectorAll('[data-test]').forEach(b=>{
-        b.disabled = false;
+        const active = activeSet.has(b.dataset.test);
+        b.hidden = !active;
+        b.disabled = !active;
         b.classList.remove('done');
     });
 
-    $('count').textContent = '0 / 20';
+    $('count').textContent = '0 / '+activeTestKeys.length;
     $('log').innerHTML = '<div class="empty">Пока нет результатов. Выбери проверку слева.</div>';
     $('latest').classList.add('hidden');
     $('diagnosis').value = '';
@@ -598,11 +618,11 @@ function showHint(stage) {
 }
 
 function test(key,btn) {
-    if(done.has(key) || diagnosed) return;
+    if(done.has(key) || diagnosed || !activeTestKeys.includes(key)) return;
     done.add(key);
     btn.disabled = true;
     btn.classList.add('done');
-    $('count').textContent = done.size+' / 20';
+    $('count').textContent = done.size+' / '+activeTestKeys.length;
 
     let result = current.tests[key] ||
         'В учебной проверке эта система не показывает признаков неисправности.';
@@ -694,6 +714,10 @@ function verify() {
 
 document.querySelectorAll('[data-test]').forEach(b=>{
     b.addEventListener('click',()=>test(b.dataset.test,b));
+});
+$('difficulty').addEventListener('change',()=>{
+    difficulty = Number($('difficulty').value);
+    start();
 });
 $('diagnosticHint').addEventListener('click',()=>showHint('diagnostic'));
 $('repairHint').addEventListener('click',()=>showHint('repair'));
