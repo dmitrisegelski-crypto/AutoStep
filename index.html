@@ -128,7 +128,11 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 .exam-option { text-align:left; min-height:54px; }
 .exam-option.correct { border-color:var(--g); background:#214333; }
 .exam-option.wrong { border-color:var(--r); background:#482929; }
+.exam-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .exam-progress { color:var(--a); font-weight:800; font-size:13px; }
+.exam-timer { padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:#ffffff0a; font-weight:900; font-variant-numeric:tabular-nums; }
+.exam-timer.warning { color:var(--r); border-color:var(--r); animation:timerPulse 1s infinite alternate; }
+@keyframes timerPulse { from { opacity:1; } to { opacity:.55; } }
 .exam-question { font-size:18px; font-weight:800; margin:8px 0; }
 @media(max-width:520px) { .exam-options { grid-template-columns:1fr; } }
 
@@ -314,7 +318,10 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
         <button id="startExamExpert">Уровень 3 — Экспертный</button>
     </div>
     <div id="examPanel" class="exam-panel hidden">
-        <div class="exam-progress" id="examProgress">Вопрос 1 из 10</div>
+        <div class="exam-topline">
+            <div class="exam-progress" id="examProgress">Вопрос 1 из 10</div>
+            <div class="exam-timer" id="examTimer" aria-live="off">⏱ Осталось: 10:00</div>
+        </div>
         <div class="exam-question" id="examQuestion"></div>
         <p class="muted" id="examComplaint"></p>
         <div class="exam-options" id="examOptions"></div>
@@ -824,6 +831,40 @@ let examIndex = 0;
 let examScore = 0;
 let examAnswered = false;
 let examLevel = 1;
+let examTimeLeft = 10 * 60;
+let examTimerInterval = null;
+
+function formatExamTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    return String(minutes).padStart(2,'0')+':'+String(remainder).padStart(2,'0');
+}
+function updateExamTimer() {
+    const timer = $('examTimer');
+    if(!timer) return;
+    timer.textContent = '⏱ Осталось: '+formatExamTime(examTimeLeft);
+    timer.classList.toggle('warning',examTimeLeft<=60);
+}
+function startExamTimer() {
+    clearInterval(examTimerInterval);
+    examTimeLeft = 10 * 60;
+    updateExamTimer();
+    examTimerInterval = setInterval(()=>{
+        examTimeLeft--;
+        updateExamTimer();
+        if(examTimeLeft<=0) {
+            clearInterval(examTimerInterval);
+            examTimerInterval = null;
+            finishExam(true);
+        }
+    },1000);
+}
+function stopExamTimer() {
+    if(examTimerInterval!==null) {
+        clearInterval(examTimerInterval);
+        examTimerInterval = null;
+    }
+}
 
 function startExam(level=1) {
     examLevel = level;
@@ -833,6 +874,7 @@ function startExam(level=1) {
     examAnswered = false;
     $('examResult').classList.add('hidden');
     $('examPanel').classList.remove('hidden');
+    startExamTimer();
     renderExamQuestion();
 }
 function renderExamQuestion() {
@@ -917,7 +959,8 @@ function nextExamQuestion() {
         finishExam();
     }
 }
-function finishExam() {
+function finishExam(timeExpired=false) {
+    stopExamTimer();
     $('examPanel').classList.add('hidden');
     $('examResult').classList.remove('hidden');
     const passed = examScore>=7;
@@ -931,7 +974,7 @@ function finishExam() {
     const heading = document.createElement('h4');
     heading.textContent = passed ? '🏆 Уровень '+examLevel+' сдан!' : 'Уровень '+examLevel+' завершён';
     const detail = document.createElement('p');
-    detail.textContent = 'Результат: '+examScore+' из 10. '+(passed?'Ты набрал проходной балл.':'Для сдачи нужно ответить правильно минимум на 7 вопросов.')+' Награда: +'+earnedXP+' XP и +'+earnedMoney.toLocaleString('ru-RU')+' ₸.';
+    detail.textContent = (timeExpired?'Время вышло! Экзамен автоматически завершён. ':'')+'Результат: '+examScore+' из 10. '+(passed?'Ты набрал проходной балл.':'Для сдачи нужно ответить правильно минимум на 7 вопросов.')+' Награда: +'+earnedXP+' XP и +'+earnedMoney.toLocaleString('ru-RU')+' ₸.';
     $('examResult').append(heading,detail);
 }
 
