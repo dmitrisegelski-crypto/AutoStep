@@ -88,6 +88,19 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 .notice { font-size:12px; color:var(--m); margin-top:12px; }
 #diagnosticHint,#repairHint,#verifyHint { margin-top:9px; border-color:#a77d2e; background:#3b321f; color:#ffe0a0; }
 .hidden { display:none!important; }
+.tutorial-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:#050b10dc; }
+.tutorial-overlay.hidden { display:none!important; }
+.tutorial-box { width:min(100%,560px); padding:24px; border:1px solid var(--line); border-radius:20px; background:#182530; box-shadow:0 24px 80px #0009; }
+.tutorial-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.tutorial-top button { min-width:44px; padding:8px; }
+.tutorial-progress { height:7px; overflow:hidden; background:#0e1921; border-radius:99px; margin:18px 0 10px; }
+.tutorial-progress div { width:14.285%; height:100%; background:var(--a); transition:width .2s; }
+.tutorial-step { color:var(--a); font-size:13px; font-weight:800; }
+.tutorial-box h2 { margin:8px 0; font-size:25px; }
+.tutorial-box p { color:#c5d2d9; min-height:76px; }
+.tutorial-tip { padding:12px; border-radius:11px; background:#f3b64212; border-left:3px solid var(--a); color:#ffe0a0; font-size:14px; }
+.tutorial-actions { display:flex; justify-content:space-between; gap:10px; margin-top:20px; }
+.tutorial-actions button { flex:1; }
 .workshop { margin-top:18px; }
 .workshop-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
 .workshop-head h3 { margin:0; }
@@ -143,7 +156,26 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
         Изучай результаты диагностики, собирай доказательства
         и только потом называй причину и способ ремонта.
     </p>
+    <button class="primary" id="openTutorial" style="margin-top:16px">🎓 Как пользоваться AutoStep</button>
 </section>
+
+<div class="tutorial-overlay hidden" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+    <div class="tutorial-box">
+        <div class="tutorial-top">
+            <span class="eyebrow">ОБУЧЕНИЕ AUTOSTEP</span>
+            <button id="closeTutorial" aria-label="Закрыть обучение">✕</button>
+        </div>
+        <div class="tutorial-progress"><div id="tutorialProgressBar"></div></div>
+        <div class="tutorial-step" id="tutorialStepNumber">Шаг 1 из 7</div>
+        <h2 id="tutorialTitle">Добро пожаловать в AutoStep!</h2>
+        <p id="tutorialText"></p>
+        <div class="tutorial-tip" id="tutorialTip"></div>
+        <div class="tutorial-actions">
+            <button id="tutorialBack">← Назад</button>
+            <button class="primary" id="tutorialNext">Далее →</button>
+        </div>
+    </div>
+</div>
 
 <div class="grid">
 <main class="card">
@@ -469,6 +501,35 @@ const upgrades = [
     {id:'pro',icon:'🏆',name:'Комплект профессионального оборудования',price:150000,desc:'Полное оснащение учебной мастерской. +1 уровень.'}
 ];
 
+const tutorialSteps = [
+    {title:'Добро пожаловать в AutoStep!',text:'Ты — начинающий специалист учебной автомастерской. Твоя задача — разобраться с жалобой клиента, проверить системы автомобиля и определить вероятную неисправность.',tip:'Все ситуации в приложении виртуальные. Это тренажёр для обучения, а не инструкция по ремонту реального автомобиля.'},
+    {title:'1. Прочитай заказ клиента',text:'В блоке «Заказ клиента» указаны марка и модель автомобиля, год выпуска и жалоба. Внимательно прочитай жалобу — она подсказывает, с чего начать диагностику.',tip:'Не пытайся сразу угадать ответ. Сначала собери результаты проверок.'},
+    {title:'2. Выбери сложность',text:'Лёгкий уровень предлагает 5 диагностических проверок, средний — 8, сложный — все 20. При смене сложности автоматически начинается новый заказ.',tip:'Для первого знакомства выбери «Лёгкий». Проверки выбираются случайно, но важная для неисправности проверка всегда включена.'},
+    {title:'3. Проводи диагностику',text:'Нажимай на кнопки проверок. Результат появится в блоке «Результат проверки» и сохранится в журнале справа. Каждую проверку можно выполнить один раз за заказ.',tip:'Выполни минимум две проверки. Сравни, какие системы исправны, а где обнаружено отклонение. Кнопка подсказки поможет направить ход мыслей.'},
+    {title:'4. Введи свой диагноз',text:'Когда изучишь результаты, введи в поле «Твой диагноз» название предполагаемой неисправности и нажми «Проверить». Если ответ не принят, вернись к журналу и внимательнее сравни результаты.',tip:'Например, укажи конкретный узел: «неисправность стартера» или «разряженный аккумулятор».'},
+    {title:'5. Выбери решение и проверь результат',text:'После правильного диагноза появятся варианты ремонта. Выбери тот, который соответствует найденной причине. Затем нажми «Проверить результат ремонта», чтобы завершить заказ.',tip:'За завершённый заказ начисляется 100 XP и 5 000 ₸ игровой валюты.'},
+    {title:'6. Развивай мастерскую',text:'В разделе «Улучшение мастерской» можно покупать оборудование за заработанные деньги. Покупки сохраняются. Кнопка «Новый учебный заказ» запускает следующую задачу, а «Сбросить прогресс» удаляет игровой прогресс и покупки.',tip:'Готово! Начни с лёгкого уровня и переходи к более сложным заказам, когда освоишь порядок работы.'}
+];
+let tutorialIndex = 0;
+function renderTutorial() {
+    const step = tutorialSteps[tutorialIndex];
+    $('tutorialStepNumber').textContent = 'Шаг '+(tutorialIndex+1)+' из '+tutorialSteps.length;
+    $('tutorialTitle').textContent = step.title;
+    $('tutorialText').textContent = step.text;
+    $('tutorialTip').textContent = '💡 '+step.tip;
+    $('tutorialProgressBar').style.width = ((tutorialIndex+1)/tutorialSteps.length*100)+'%';
+    $('tutorialBack').disabled = tutorialIndex===0;
+    $('tutorialNext').textContent = tutorialIndex===tutorialSteps.length-1 ? 'Начать работу ✓' : 'Далее →';
+}
+function openTutorial() {
+    tutorialIndex = 0;
+    renderTutorial();
+    $('tutorialOverlay').classList.remove('hidden');
+}
+function closeTutorial() {
+    $('tutorialOverlay').classList.add('hidden');
+    localStorage.setItem('autostep-tutorial-seen','1');
+}
 function save() {
     localStorage.setItem('autostep-progress',JSON.stringify(stats));
     localStorage.setItem('autostep-workshop',JSON.stringify(workshopItems));
@@ -715,6 +776,18 @@ function verify() {
 document.querySelectorAll('[data-test]').forEach(b=>{
     b.addEventListener('click',()=>test(b.dataset.test,b));
 });
+$('openTutorial').addEventListener('click',openTutorial);
+$('closeTutorial').addEventListener('click',closeTutorial);
+$('tutorialBack').addEventListener('click',()=>{
+    if(tutorialIndex>0) { tutorialIndex--; renderTutorial(); }
+});
+$('tutorialNext').addEventListener('click',()=>{
+    if(tutorialIndex<tutorialSteps.length-1) { tutorialIndex++; renderTutorial(); }
+    else closeTutorial();
+});
+$('tutorialOverlay').addEventListener('click',e=>{
+    if(e.target===$('tutorialOverlay')) closeTutorial();
+});
 $('difficulty').addEventListener('change',()=>{
     difficulty = Number($('difficulty').value);
     start();
@@ -744,6 +817,7 @@ $('reset').addEventListener('click',()=>{
 load();
 loadWorkshop();
 start();
+if(!localStorage.getItem('autostep-tutorial-seen')) openTutorial();
 })();
 </script>
 </body>
