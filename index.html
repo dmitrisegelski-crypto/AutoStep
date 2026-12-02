@@ -363,7 +363,7 @@ const $ = id => document.getElementById(id);
 const storage = {
     getItem(key) {
         try {
-            return window.storage.getItem(key);
+            return window.localStorage.getItem(key);
         } catch (e) {
             return null;
         }
@@ -371,7 +371,7 @@ const storage = {
 
     setItem(key, value) {
         try {
-            window.storage.setItem(key, value);
+            window.localStorage.setItem(key, value);
         } catch (e) {
             console.warn('Сохранение недоступно:', e);
         }
@@ -379,7 +379,7 @@ const storage = {
 
     removeItem(key) {
         try {
-            window.storage.removeItem(key);
+            window.localStorage.removeItem(key);
         } catch (e) {
             console.warn('Удаление недоступно:', e);
         }
