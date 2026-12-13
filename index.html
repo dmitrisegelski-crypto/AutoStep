@@ -139,6 +139,23 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
 
 @media(max-width:760px) { .workshop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:390px) { .workshop-grid { grid-template-columns:1fr; } }
+.career { margin:18px 0; }
+.career-head,.career-xp-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.career-head h3 { margin:0 0 5px; }
+.career-xp { margin:16px 0 12px; }
+.career-xp-top { font-size:13px; margin-bottom:7px; }
+.career-xp-top span { color:var(--m); }
+.career-track { height:9px; overflow:hidden; border-radius:99px; background:#0e1921; border:1px solid var(--line); margin:8px 0 14px; }
+.career-track > div { height:100%; width:0; background:var(--a); transition:width .25s; }
+.career-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.career-task { padding:11px; border:1px solid var(--line); border-radius:12px; background:var(--p2); min-width:0; }
+.career-task strong { display:block; font-size:13px; margin-bottom:4px; }
+.career-task p { margin:0 0 7px; color:var(--m); font-size:12px; line-height:1.4; }
+.career-task small { color:var(--a); font-size:11px; }
+.career-task.done { border-color:var(--g); }
+.career-task.active { border-color:var(--a); box-shadow:inset 0 0 0 1px #f3b64230; }
+.career-task.locked { opacity:.62; }
+@media(max-width:520px) { .career-list { grid-template-columns:1fr; } }
 .actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:15px; }
 .footer { margin-top:18px; text-align:center; color:var(--m); font-size:12px; }
 @media(max-width:760px) {
@@ -170,6 +187,7 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
         <div class="pill">⭐ Опыт: <b id="xp">0</b> XP</div>
         <div class="pill">💰 Баланс: <b id="money">0</b> ₸</div>
         <div class="pill">🔧 Заказов: <b id="jobs">0</b></div>
+        <div class="pill">🏅 Уровень: <b id="playerLevel">1</b></div>
     </div>
 </header>
 
@@ -182,6 +200,22 @@ button.primary { background:var(--a); color:#17212a; font-weight:800; }
         и только потом называй причину и способ ремонта.
     </p>
     <button class="primary" id="openTutorial" style="margin-top:16px">🎓 Как пользоваться AutoStep</button>
+</section>
+
+<section class="card career" id="career">
+    <div class="career-head">
+        <div>
+            <h3>🧭 Карьерный путь автомеханика</h3>
+            <p class="muted">Выполняй 10 последовательных заказов. Каждое следующее задание приносит больше XP.</p>
+        </div>
+        <span class="pill" id="careerProgress">0 / 10 выполнено</span>
+    </div>
+    <div class="career-xp">
+        <div class="career-xp-top"><b>Опыт и уровень</b><span id="xpProgressText">0 / 250 XP до следующего уровня</span></div>
+        <div class="career-track"><div id="xpProgressBar"></div></div>
+    </div>
+    <div class="career-track"><div id="careerProgressBar"></div></div>
+    <div class="career-list" id="careerTasks"></div>
 </section>
 
 <div class="tutorial-overlay hidden" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
@@ -725,6 +759,19 @@ let repaired = false;
 let completed = false;
 let hints = {diagnostic:false,repair:false,verify:false};
 let stats = {xp:0,money:0,jobs:0};
+const careerTasks = [
+    {caseId:'battery',title:'Проверка аккумулятора',description:'Найди причину трудного запуска и подтверди состояние батареи.',xp:100},
+    {caseId:'terminals',title:'Электрические соединения',description:'Разберись с перебоями питания и плохим контактом клемм.',xp:150},
+    {caseId:'relay',title:'Цепь запуска двигателя',description:'Проверь управляющую цепь и найди неисправность реле.',xp:200},
+    {caseId:'starter',title:'Диагностика стартера',description:'Определи, почему стартер не проворачивает двигатель.',xp:250},
+    {caseId:'alternator',title:'Система зарядки',description:'Найди причину разряда аккумулятора во время поездок.',xp:300},
+    {caseId:'fuel',title:'Подача топлива',description:'Проведи диагностику топливной системы и насоса.',xp:350},
+    {caseId:'ignition',title:'Система зажигания',description:'Выяви неисправность, вызывающую пропуски воспламенения.',xp:400},
+    {caseId:'fuse',title:'Электрические предохранители',description:'Найди повреждённую цепь и выбери правильное решение.',xp:450},
+    {caseId:'crankSensor',title:'Датчик коленвала',description:'Проанализируй сигнал датчика и связанные коды ошибок.',xp:500},
+    {caseId:'thermostat',title:'Система охлаждения',description:'Определи причину неправильного температурного режима.',xp:550}
+];
+let careerTaskIndex = 0;
 let used = [];
 let carUsed = [];
 let currentCar = null;
@@ -744,7 +791,7 @@ const tutorialSteps = [
     {title:'2. Выбери сложность',text:'Лёгкий уровень предлагает 5 диагностических проверок, средний — 8, сложный — все 20. При смене сложности автоматически начинается новый заказ.',tip:'Для первого знакомства выбери «Лёгкий». Проверки выбираются случайно, но важная для неисправности проверка всегда включена.'},
     {title:'3. Проводи диагностику',text:'Нажимай на кнопки проверок. Результат появится в блоке «Результат проверки» и сохранится в журнале справа. Каждую проверку можно выполнить один раз за заказ.',tip:'Выполни минимум две проверки. Сравни, какие системы исправны, а где обнаружено отклонение. Кнопка подсказки поможет направить ход мыслей.'},
     {title:'4. Введи свой диагноз',text:'Когда изучишь результаты, введи в поле «Твой диагноз» название предполагаемой неисправности и нажми «Проверить». Если ответ не принят, вернись к журналу и внимательнее сравни результаты.',tip:'Например, укажи конкретный узел: «неисправность стартера» или «разряженный аккумулятор».'},
-    {title:'5. Выбери решение и проверь результат',text:'После правильного диагноза появятся варианты ремонта. Выбери тот, который соответствует найденной причине. Затем нажми «Проверить результат ремонта», чтобы завершить заказ.',tip:'За завершённый заказ начисляется 100 XP и 5 000 ₸ игровой валюты.'},
+    {title:'5. Выбери решение и проверь результат',text:'После правильного диагноза появятся варианты ремонта. Выбери тот, который соответствует найденной причине. Затем нажми «Проверить результат ремонта», чтобы завершить заказ.',tip:'За карьерные задания начисляется от 100 до 550 XP — награда растёт с каждым следующим заданием. После прохождения цепочки обычный заказ приносит 100 XP. За каждый завершённый заказ также начисляется 5 000 ₸ игровой валюты.'},
     {title:'6. Развивай мастерскую',text:'В разделе «Улучшение мастерской» можно покупать оборудование за заработанные деньги. Покупки сохраняются. Кнопка «Новый учебный заказ» запускает следующую задачу, а «Сбросить прогресс» удаляет игровой прогресс и покупки.',tip:'Готово! Начни с лёгкого уровня и переходи к более сложным заказам, когда освоишь порядок работы.'}
 ];
 let tutorialIndex = 0;
@@ -770,6 +817,46 @@ function closeTutorial() {
 function save() {
     storage.setItem('autostep-progress',JSON.stringify(stats));
     storage.setItem('autostep-workshop',JSON.stringify(workshopItems));
+    storage.setItem('autostep-career-task',String(careerTaskIndex));
+}
+function getPlayerLevel() {
+    const thresholds = [0,250,600,1050,1600,2250,3000,3850,4800,5850];
+    let level = 1;
+    for(let i=1;i<thresholds.length;i++) {
+        if(stats.xp >= thresholds[i]) level = i+1;
+        else break;
+    }
+    const currentXP = thresholds[level-1];
+    const nextXP = level < thresholds.length ? thresholds[level] : null;
+    const progress = nextXP === null ? 100 : Math.max(0,Math.min(100,(stats.xp-currentXP)/(nextXP-currentXP)*100));
+    return {level,currentXP,nextXP,progress};
+}
+function renderCareerTasks() {
+    const area = $('careerTasks');
+    if(!area) return;
+    area.innerHTML = '';
+    careerTasks.forEach((task,index)=>{
+        const done = index < careerTaskIndex;
+        const active = index === careerTaskIndex;
+        const card = document.createElement('div');
+        card.className = 'career-task '+(done?'done':active?'active':'locked');
+        const title = document.createElement('strong');
+        title.textContent = (done?'✓ ':active?'▶ ':'🔒 ')+'Задание '+(index+1)+'. '+task.title;
+        const description = document.createElement('p');
+        description.textContent = task.description;
+        const reward = document.createElement('small');
+        reward.textContent = done ? 'Выполнено' : '+'+task.xp+' XP · '+(active?'Доступно сейчас':'Откроется после предыдущего');
+        card.append(title,description,reward);
+        area.append(card);
+    });
+    $('careerProgress').textContent = Math.min(careerTaskIndex,careerTasks.length)+' / '+careerTasks.length+' выполнено';
+    $('careerProgressBar').style.width = (Math.min(careerTaskIndex,careerTasks.length)/careerTasks.length*100)+'%';
+    if(careerTaskIndex>=careerTasks.length) {
+        const complete = document.createElement('div');
+        complete.className = 'empty';
+        complete.textContent = '🏆 Все 10 карьерных заданий пройдены! Теперь доступны обычные случайные заказы.';
+        area.append(complete);
+    }
 }
 function loadWorkshop() {
     try {
@@ -823,13 +910,23 @@ function buyUpgrade(id) {
 function load() {
     try {
         stats = {...stats,...JSON.parse(storage.getItem('autostep-progress') || '{}')};
-    } catch(e) {}
+        careerTaskIndex = Math.max(0,Math.min(careerTasks.length,Number(storage.getItem('autostep-career-task') || 0)));
+    } catch(e) {
+        careerTaskIndex = 0;
+    }
     updateStats();
 }
 function updateStats() {
     $('xp').textContent = stats.xp;
     $('money').textContent = stats.money;
     $('jobs').textContent = stats.jobs;
+    const level = getPlayerLevel();
+    $('playerLevel').textContent = level.level;
+    $('xpProgressBar').style.width = level.progress+'%';
+    $('xpProgressText').textContent = level.nextXP === null
+        ? 'Максимальный уровень · '+stats.xp+' XP'
+        : stats.xp+' / '+level.nextXP+' XP · до уровня '+(level.level+1);
+    renderCareerTasks();
 }
 function shuffle(list) {
     let a = [...list];
@@ -1020,8 +1117,13 @@ function start() {
     $('repairHint').disabled = false;
     $('verifyHint').disabled = false;
 
-    if(!used.length) used = shuffle(cases.map(c=>c.id));
-    let nextId = used.shift();
+    let nextId;
+    if(careerTaskIndex < careerTasks.length) {
+        nextId = careerTasks[careerTaskIndex].caseId;
+    } else {
+        if(!used.length) used = shuffle(cases.map(c=>c.id));
+        nextId = used.shift();
+    }
     current = cases.find(c=>c.id===nextId);
 
     if(!carUsed.length) carUsed = shuffle(cars.map((c,i)=>i));
@@ -1194,12 +1296,20 @@ function verify() {
     if(!repaired || completed) return;
     completed = true;
     $('verify').disabled = true;
-    stats.xp += 100;
+    const activeTask = careerTasks[careerTaskIndex];
+    const taskCompleted = Boolean(activeTask && activeTask.caseId === current.id);
+    const earnedXP = taskCompleted ? activeTask.xp : 100;
+    const completedTaskNumber = careerTaskIndex + 1;
+    stats.xp += earnedXP;
     stats.money += 5000;
     stats.jobs++;
+    if(taskCompleted) careerTaskIndex++;
     save();
     updateStats();
-    $('finishFeedback').textContent = 'Успех! В учебной модели неисправность устранена. Награда: +100 XP и +5 000 ₸.';
+    const taskMessage = taskCompleted
+        ? ' Карьерное задание '+completedTaskNumber+' из '+careerTasks.length+' выполнено!'
+        : '';
+    $('finishFeedback').textContent = 'Успех! В учебной модели неисправность устранена.'+taskMessage+' Награда: +'+earnedXP+' XP и +5 000 ₸.';
     $('finishFeedback').className = 'feedback good';
 }
 
@@ -1236,8 +1346,10 @@ $('newCase').addEventListener('click',start);
 $('reset').addEventListener('click',()=>{
     if(confirm('Сбросить весь сохранённый прогресс?')) {
         stats = {xp:0,money:0,jobs:0};
+        careerTaskIndex = 0;
         workshopItems = [];
         storage.removeItem('autostep-workshop');
+        storage.removeItem('autostep-career-task');
         save();
         updateStats();
         renderWorkshop();
